@@ -1,0 +1,99 @@
+/* The game guide page (/j/) and the publisher page (/e/), on top of listing.css and store.css: the guide's colour and
+   drawing, the official photos with their credit, the facts, the steps, «Dónde conseguirlo» and the guide cards. */
+.guide { --guide: #6b4ac7; padding-top: 4px; padding-bottom: 48px; display: grid; gap: 28px; }
+
+/* Official photos: a row that scrolls, each with its credit (design A.3.4) */
+.guide-photos li { flex: 0 0 min(86%, 560px); }
+.guide-photos figure { margin: 0; position: relative; }
+.photo-credit { position: absolute; left: 10px; bottom: 10px; padding: 3px 10px; border-radius: 999px; background: #000000a6; color: #fff; font-size: 12px; font-weight: 650; line-height: 1.4; }
+.guide-cover { position: relative; display: block; border-radius: 22px; overflow: hidden; color: #fff; text-decoration: none; }
+.guide-cover img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #efecff; }
+.guide-cover .caption { position: absolute; left: 12px; bottom: 12px; padding: 4px 12px; border-radius: 999px; background: #000000a6; font-size: 13px; font-weight: 650; }
+
+/* The hero, in the guide's colour */
+.guide-hero { border-radius: 28px; padding: 28px; display: grid; gap: 10px; background: color-mix(in srgb, var(--guide) 13%, #fff); }
+.hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; }
+.guide-hero .eyebrow { margin: 0 0 10px; color: color-mix(in srgb, var(--guide) 80%, #000); }
+.guide-hero h1 { font-size: clamp(32px, 4.8vw, 50px); letter-spacing: -1.6px; margin: 0; line-height: 1.06; }
+.badges { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.badge { display: inline-block; padding: 3px 11px; border-radius: 999px; background: var(--yellow); color: var(--plum); font-size: 12px; font-weight: 750; letter-spacing: .3px; }
+.badge.release { background: var(--plum); color: #fff; }
+.by { margin: 6px 0 0; display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.by a { font-weight: 700; }
+.by .seal { color: var(--purple); }
+.hook { margin: 4px 0 0; font-size: 19px; line-height: 1.5; max-width: 680px; }
+.release { margin: 0; font-weight: 650; }
+.credit { margin: 0; color: var(--muted); font-size: 14px; }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 10px; }
+.hero-actions > span { display: contents; }
+.store.preorder { background: var(--plum); }
+.store.preorder:hover { background: #4a1a5c; }
+.share { min-height: 52px; padding: 12px 18px; border-radius: 13px; border: 1px solid var(--line); background: var(--card); color: var(--purple); font: inherit; font-weight: 650; cursor: pointer; }
+.share-done { font-size: 14px; color: var(--muted); }
+
+/* The guide's drawing, when no photo heads it: its colour and a pattern per motif */
+.motif { display: block; flex-shrink: 0; width: 76px; height: 76px; border-radius: 20px; background-color: var(--guide); }
+.motif-mosaic { background-image: conic-gradient(from 90deg, #ffffff4d 25%, transparent 0 50%, #ffffff4d 0 75%, transparent 0); background-size: 26px 26px; }
+.motif-cards { background-image: repeating-linear-gradient(-30deg, #ffffff40 0 10px, transparent 10px 24px); }
+.motif-patches { background-image: radial-gradient(circle at 30% 30%, #ffffff55 0 22%, transparent 23%), radial-gradient(circle at 72% 70%, #00000026 0 26%, transparent 27%); }
+.motif-dream { background-image: radial-gradient(40% 40% at 25% 25%, #ffffff66, transparent), radial-gradient(35% 35% at 75% 70%, #ffffff40, transparent); }
+.motif-rails { background-image: repeating-linear-gradient(0deg, #ffffff45 0 4px, transparent 4px 16px), repeating-linear-gradient(90deg, #00000020 0 3px, transparent 3px 22px); }
+
+/* Facts */
+.guide-facts { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.guide-facts div { padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.guide-facts dt { margin: 0; color: var(--muted); font-size: 13px; }
+.guide-facts dd { margin: 0; font-weight: 700; }
+.language { margin: -12px 0 0; color: var(--muted); }
+
+/* The guide's text */
+.summary { margin: 0; max-width: 720px; }
+.guide-steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; gap: 10px; max-width: 720px; }
+.guide-steps li { counter-increment: step; display: grid; grid-template-columns: 30px 1fr; gap: 12px; }
+.guide-steps li::before { content: counter(step); display: grid; place-items: center; width: 28px; height: 28px; margin-top: 1px; border-radius: 50%; background: #ece9fa; color: var(--purple); font-size: 13px; font-weight: 750; }
+.guide-bullets { margin: 0; padding-left: 22px; display: grid; gap: 6px; max-width: 720px; }
+.guide-bullets li::marker { color: var(--purple); }
+.guide-links { display: flex; flex-wrap: wrap; gap: 12px; }
+.guide-links .more, .where-actions .more { display: inline-flex; align-items: center; text-decoration: none; }
+
+/* «Dónde conseguirlo» */
+.guide-price { margin: 0; font-weight: 700; }
+.guide-listings { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-width: 720px; }
+.guide-listings a { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 14px; padding: 10px 14px 10px 10px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: inherit; text-decoration: none; }
+.guide-listings img { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; background: #efecff; }
+.guide-listings img.placeholder { object-fit: contain; padding: 14px; }
+.guide-listings .title { display: block; font-weight: 650; line-height: 1.3; }
+.guide-listings .line { display: block; color: var(--muted); font-size: 14px; }
+.guide-listings .chevron { color: var(--muted); font-size: 24px; }
+.where-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.where-actions .more { margin: 0; }
+.footnote { margin: 0; color: var(--muted); font-size: 13px; }
+
+/* Guide cards: «Si te gustó, prueba» and a publisher's «Sus juegos» */
+.guide-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+.guide-cards.wide { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.guide-card { --guide: #6b4ac7; height: 100%; display: grid; grid-template-rows: auto auto; align-content: start; gap: 2px; padding: 0 0 14px; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--card); color: inherit; text-decoration: none; }
+.guide-card .art-box { position: relative; display: block; aspect-ratio: 4 / 3; margin-bottom: 8px; background: color-mix(in srgb, var(--guide) 13%, #fff); }
+.guide-card .art-box img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.guide-card .art-box .motif { width: 100%; height: 100%; border-radius: 0; }
+.guide-card .photo-credit { left: 8px; bottom: 8px; font-size: 11px; }
+.card-badges { position: absolute; left: 8px; top: 8px; display: flex; gap: 6px; }
+.guide-card .title, .guide-card .line, .guide-card .by-line, .guide-card .hook-line { padding: 0 14px; }
+.guide-card .title { font-weight: 700; font-size: 18px; line-height: 1.3; letter-spacing: -.3px; }
+.guide-card .by-line, .guide-card .line { color: var(--muted); font-size: 14px; }
+.guide-card .line.strong { color: var(--ink); font-weight: 650; }
+.guide-card .hook-line { font-size: 15px; line-height: 1.45; }
+
+/* The publisher's cover, on store.css's */
+.founder { justify-self: start; display: inline-block; margin: 8px 0 0; padding: 3px 12px; border-radius: 999px; background: #ffffff2e; font-size: 13px; font-weight: 650; }
+
+@media (max-width: 760px) {
+  .guide-hero { padding: 22px 18px; border-radius: 24px; }
+  .motif { width: 60px; height: 60px; border-radius: 16px; }
+  .guide-hero h1 { font-size: clamp(28px, 8vw, 38px); }
+  .guide-cards, .guide-cards.wide { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .guide-card .title { font-size: 16px; }
+  .guide-card .hook-line { display: none; }
+  .hero-actions .store, .hero-actions .share { flex: 1 1 auto; justify-content: center; }
+}
+@media (prefers-reduced-motion: no-preference) { .share, .guide-listings a, .guide-card { transition: background .15s; } }

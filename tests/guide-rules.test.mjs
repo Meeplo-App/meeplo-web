@@ -1,0 +1,155 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const rules = require('../assets/guide-rules.js');
+const listingRules = require('../assets/listing-rules.js');
+
+const API = 'https://szulqqeyuxjqpynvggvy.supabase.co';
+
+// browse_game_guide's sample in the contract (Contrato-editoriales.md §3.1), cut to what the rules read.
+const mareas = {
+  slug: 'mareas-demo', name: 'Mareas', hook: 'Sube y baja con la luna.', color: 'blue', motif: 'mosaic',
+  players: '1 a 5', duration: '45 min', age: '10+', difficulty: 'Media', explain_time: '~10 min',
+  summary: 'Un juego de losetas de prueba sobre mareas.', is_new: true, listing_count: 0, listings: [], cover: null,
+  publisher: { slug: 'editorial-de-prueba', name: 'Editorial de Prueba', is_verified: true, is_founder: true, logo_path: 'p/logo.jpg' },
+  photos: [{ path: 'p/mareas-1.jpg', credit: 'Foto: Editorial de Prueba' }],
+  publisher_url: 'https://example.com/preventa-mareas', release_date: '2027-01-09', release_status: 'preorder',
+};
+
+test('the indexing switch is on until the legal texts 1.9 are published', () => {
+  assert.equal(rules.NOINDEX, true);
+});
+
+test('slugs follow the database: a guide up to 40, a publisher 3 to 40', () => {
+  assert.equal(rules.parseGuideSlug('?s=Mareas-Demo'), 'mareas-demo');
+  assert.equal(rules.parseGuideSlug('?s=azul'), 'azul');
+  assert.equal(rules.parseGuideSlug('?s=a'), 'a');
+  assert.equal(rules.parseGuideSlug('?s=' + 'a'.repeat(41)), null);
+  assert.equal(rules.parseGuideSlug('?s=dos--guiones'), null);
+  assert.equal(rules.parseGuideSlug('?s=-azul'), null);
+  assert.equal(rules.parseGuideSlug('?s=azul%20rojo'), null);
+  assert.equal(rules.parseGuideSlug(''), null);
+  assert.equal(rules.parsePublisherSlug('?s=editorial-de-prueba'), 'editorial-de-prueba');
+  assert.equal(rules.parsePublisherSlug('?s=ab'), null);
+  assert.equal(rules.parsePublisherSlug('?s=' + 'b'.repeat(40)), 'b'.repeat(40));
+});
+
+test('the source is the ?o= code read as the server reads it, or empty', () => {
+  assert.equal(rules.parseSource('?s=mareas-demo&o=ig_editorialx'), 'ig_editorialx');
+  assert.equal(rules.parseSource('?o=IG-EditorialX'), 'ig_editorialx');
+  assert.equal(rules.parseSource('?o=editorial'), 'editorial');
+  assert.equal(rules.parseSource('?o=' + 'x'.repeat(32)), 'x'.repeat(32));
+  assert.equal(rules.parseSource('?o=' + 'x'.repeat(33)), '');
+  assert.equal(rules.parseSource('?o=hola%20mundo'), '');
+  assert.equal(rules.parseSource('?o=ñandú'), '');
+  assert.equal(rules.parseSource('?o='), '');
+  assert.equal(rules.parseSource('?s=mareas-demo'), '');
+});
+
+test('the canonical address drops every parameter', () => {
+  assert.equal(rules.guideURL('mareas-demo'), 'https://meeplo.com.mx/j/?s=mareas-demo');
+  assert.equal(rules.publisherURL('editorial-de-prueba'), 'https://meeplo.com.mx/e/?s=editorial-de-prueba');
+  assert.equal(rules.guidePathFromPublisher('mareas-demo'), '/j/?s=mareas-demo&o=editorial');
+  assert.equal(rules.listingPath('0b6f3c1e-5d2a-4f7b-9c8e-1a2b3c4d5e6f'), '/l/?id=0b6f3c1e-5d2a-4f7b-9c8e-1a2b3c4d5e6f');
+  assert.equal(rules.searchPath('Código Secreto'), '/buscar/?q=C%C3%B3digo%20Secreto');
+});
+
+test('photos come from their buckets', () => {
+  assert.equal(rules.publisherPhotoURL(API + '/', 'p/a.jpg'), `${API}/storage/v1/object/public/publisher-photos/p/a.jpg`);
+  assert.equal(rules.listingPhotoURL(API, 'u/l/c.jpg'), `${API}/storage/v1/object/public/listing-photos/u/l/c.jpg`);
+});
+
+test('links out are https only', () => {
+  assert.equal(rules.safeURL('https://example.com/reglas.pdf'), 'https://example.com/reglas.pdf');
+  assert.equal(rules.safeURL('http://example.com'), null);
+  assert.equal(rules.safeURL('javascript:alert(1)'), null);
+  assert.equal(rules.safeURL(null), null);
+  assert.equal(rules.instagramURL('@editorialx'), 'https://instagram.com/editorialx');
+});
+
+test('the app opens a guide or a publisher with its own scheme, the page as the fallback', () => {
+  assert.equal(rules.appSchemeURL('guide', 'mareas-demo'), 'com.meeplo.meeploapp://guide/mareas-demo');
+  assert.equal(rules.appSchemeURL('publisher', 'editorial-de-prueba'), 'com.meeplo.meeploapp://publisher/editorial-de-prueba');
+  assert.equal(
+    rules.androidIntentURL('guide', 'mareas-demo', 'https://meeplo.com.mx/j/?s=mareas-demo&o=ig'),
+    'intent://guide/mareas-demo#Intent;scheme=com.meeplo.meeploapp;package=com.meeplo.meeploapp;' +
+      'S.browser_fallback_url=https%3A%2F%2Fmeeplo.com.mx%2Fj%2F%3Fs%3Dmareas-demo%26o%3Dig;end');
+});
+
+test('a count is a web count with the visit\'s source, left out when empty; never wish_add', () => {
+  assert.deepEqual(rules.statBody('mareas-demo', 'view', 'ig_editorialx'),
+    { p_slug: 'mareas-demo', p_metric: 'view', p_platform: 'web', p_source: 'ig_editorialx' });
+  assert.deepEqual(rules.statBody('mareas-demo', 'where_tap', ''),
+    { p_slug: 'mareas-demo', p_metric: 'where_tap', p_platform: 'web' });
+  for (const metric of ['share', 'listing_tap', 'rules_tap', 'video_tap', 'publisher_tap', 'site_tap']) {
+    assert.equal(rules.statBody('a', metric, '').p_metric, metric);
+  }
+  assert.throws(() => rules.statBody('a', 'wish_add', ''));
+  assert.throws(() => rules.statBody('a', 'views', ''));
+  assert.equal(rules.viewKey('mareas-demo'), 'meeplo.guide.view.mareas-demo');
+});
+
+test('«Preventa» and «Próximamente», with the release date only then', () => {
+  assert.equal(rules.releaseLabel('preorder'), 'Preventa');
+  assert.equal(rules.releaseLabel('coming_soon'), 'Próximamente');
+  assert.equal(rules.releaseLabel(null), null);
+  assert.equal(rules.releaseLabel('sold_out'), null);
+  assert.equal(rules.releaseDateText('2027-01-09', 'preorder'), 'Sale el 9 de enero de 2027');
+  assert.equal(rules.releaseDateText('2026-12-31', 'coming_soon'), 'Sale el 31 de diciembre de 2026');
+  assert.equal(rules.releaseDateText('2026-10-31', null), null);
+  assert.equal(rules.releaseDateText('mañana', 'preorder'), null);
+});
+
+test('the facts, in the apps\' order, without empty ones', () => {
+  assert.deepEqual(rules.guideFacts(mareas).map((f) => f.label), ['Jugadores', 'Duración', 'Edad', 'Dificultad', 'Se explica en']);
+  assert.deepEqual(rules.guideFacts({ players: '2', duration: ' ', age: null }).map((f) => f.value), ['2']);
+  assert.equal(rules.cardLine({ players: '2 a 4', duration: '30 min' }), '2 a 4 jug. · 30 min');
+  assert.equal(rules.guideColor('teal'), '#1f9c8f');
+  assert.equal(rules.guideColor('pink'), '#6b4ac7');
+});
+
+test('an official photo never goes without its credit', () => {
+  assert.deepEqual(rules.officialPhotos({ photos: [{ path: 'a.jpg', credit: 'Foto: X' }, { path: 'b.jpg', credit: '' }, { path: 'c.jpg' }] }),
+    [{ path: 'a.jpg', credit: 'Foto: X' }]);
+  assert.deepEqual(rules.officialPhotos({}), []);
+  // A card: the official photo with its credit, else the listing's; never an official photo without credit.
+  assert.deepEqual(rules.cardPicture({ official_photo_path: 'o.jpg', official_photo_credit: 'Foto: X', cover_photo_path: 'l.jpg' }),
+    { bucket: 'publisher-photos', path: 'o.jpg', credit: 'Foto: X' });
+  assert.deepEqual(rules.cardPicture({ official_photo_path: 'o.jpg', official_photo_credit: null, cover_photo_path: 'l.jpg' }),
+    { bucket: 'listing-photos', path: 'l.jpg', credit: null });
+  assert.equal(rules.cardPicture({ official_photo_path: null, cover_photo_path: null }), null);
+  // «Si te gustó, prueba» carries no credit, so only the listing's photo.
+  assert.deepEqual(rules.tryNextPicture({ cover_photo_path: 'l.jpg', official_photo_path: 'o.jpg' }),
+    { bucket: 'listing-photos', path: 'l.jpg', credit: null });
+  assert.equal(rules.tryNextPicture({ cover_photo_path: null, official_photo_path: 'o.jpg' }), null);
+});
+
+test('«Dónde conseguirlo» says the price and condition, never the seller', () => {
+  assert.equal(rules.priceRange({ low: 450, high: 620, count: 2 }, listingRules.formatPrice), '$450 a $620');
+  assert.equal(rules.priceRange({ low: '500.00', high: '500.00', count: 2 }, listingRules.formatPrice), '$500');
+  const line = rules.listingLine({ title: 'Mareas', condition: 'like_new', is_expansion: true, price_amount: '620.00',
+                                   price_currency: 'MXN', seller_username: 'pepe' }, listingRules);
+  assert.equal(line, '$620 · Como nuevo · Expansión');
+  assert.equal(rules.listingsLabel(1), 'Ver 1 anuncio');
+  assert.equal(rules.listingsLabel(14), 'Ver 14 anuncios');
+  assert.equal(rules.availability({ listing_count: 3, from_price: '500.00' }, listingRules.formatPrice), '3 en venta · desde $500');
+  assert.equal(rules.availability({ listing_count: 1, from_price: null }, listingRules.formatPrice), '1 en venta');
+  assert.equal(rules.availability({ listing_count: 0 }, listingRules.formatPrice), null);
+});
+
+test('titles and descriptions for search engines and previews', () => {
+  assert.equal(rules.guideTitle(mareas), 'Mareas · Editorial de Prueba · Meeplo');
+  assert.equal(rules.guideTitle({ ...mareas, publisher: null }), 'Mareas · Ficha de juego · Meeplo');
+  assert.equal(rules.guideDescription(mareas),
+    'Preventa. Sube y baja con la luna. 1 a 5 jugadores · 45 min · 10+. Un juego de losetas de prueba sobre mareas.');
+  const long = rules.guideDescription({ ...mareas, summary: 'palabra '.repeat(40) });
+  assert.ok(long.length <= 160, long.length);
+  assert.ok(long.endsWith('…'));
+  assert.equal(rules.publisherTitle({ name: 'Editorial de Prueba' }), 'Editorial de Prueba · Editorial de juegos de mesa · Meeplo');
+  assert.equal(rules.publisherDescription({ name: 'X', description: 'Juegos de mesa hechos en México.' }), 'Juegos de mesa hechos en México.');
+  assert.equal(rules.publisherDescription({ name: 'X', description: null }),
+    'Los juegos de X en Meeplo: de qué van, cómo se juegan y dónde conseguirlos.');
+  assert.equal(rules.imageType('p/logo.PNG'), 'image/png');
+  assert.equal(rules.imageType('p/foto.jpg'), 'image/jpeg');
+});

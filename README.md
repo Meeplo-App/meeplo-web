@@ -1,7 +1,8 @@
 # meeplo-web
 
 The site at `https://meeplo.com.mx`: the landing page, the legal pages, `.well-known/` (Universal Links
-and Android App Links), the public listing page, the public store page and the directory of places. Plain HTML, CSS and JavaScript, no build step,
+and Android App Links), the public listing page, the public store page, the directory of places, and the game guide and
+publisher pages. Plain HTML, CSS and JavaScript, no build step,
 deployed by GitHub Pages from `main`.
 
 ## The public listing page — `/l/?id=<uuid>`
@@ -171,6 +172,56 @@ jugar») and from every place's page.
 - **Trying it locally:** `?env=staging` or `?env=local` (with `&port=55321` for a UI-test lane), only on localhost; the
   store page takes the same parameters.
 
+## Game guides and publishers — `/j/?s=<slug>` and `/e/?s=<slug>` (P164, not indexed yet)
+
+The links Meeplo and the publishers share for a game guide («ficha») and a publisher («editorial»): Meeplo-iOS
+migration 092, its interface in *Contrato-editoriales.md* and the design *Meeplo · Editoriales: diseño* §6 and §9.
+Static pages that fill themselves with one call each, with the publishable key, read-only, as `/t/` does.
+
+| Page | Call | What shows |
+| --- | --- | --- |
+| `/j/?s=<guide>` | `browse_game_guide(p_slug)` (no `p_in_app`) | a publisher's official photos, each with its credit («Foto: Editorial X»), else the newest listing's photo (it opens the listing), else the guide's colour and drawing; «Nueva», «Preventa» or «Próximamente» with «Sale el …»; the name, «por Editorial X ✓» (to `/e/`), the hook and credit; players, length, age, difficulty and time to explain, the language note; «En pocas palabras», «Cómo se juega», «Por qué engancha», «Ideal para»; «Reglas» (Ver PDF, Ver video: links out, never embedded); «Si lo compras usado, revisa»; «Dónde conseguirlo» (the price range, the six newest listings anyone may open, each to `/l/?id=`, never the seller; «Ver n anuncios» to `/buscar/?q=<name>`; «Agregar a deseos» opens the download sheet); «Preventa en el sitio de la editorial» (in the hero) or «Sitio de la editorial»; «Si te gustó, prueba» |
+| `/e/?s=<publisher>` | `browse_publisher_page(p_slug)` | logo, name, «Editorial verificada», «Editorial fundadora», description, city, its website, Instagram and (only when it asked) a generic e-mail; «Sus juegos», its guides as cards, each to `/j/?s=<slug>&o=editorial` |
+
+No chat and no reviews (decided). *Not available* («Esta ficha ya no está disponible.», «Esta editorial no está
+disponible.») for `NOT_FOUND`, and the *generic* page with no slug or a failed request, as on `/t/`. «Ver la ficha en
+la app» and Deseos open the download sheet; on Android its «Abrir en la app» uses the app's own scheme,
+`com.meeplo.meeploapp://guide/<slug>` or `//publisher/<slug>` (an `intent://` that falls back to the page when the app
+or the route is missing); on iPhone it stays hidden while `IOS_SCHEME_REGISTERED` is false, as on `/l/` and `/t/`.
+`.well-known/` does not list `/j/` or `/e/` yet (design §9: only once most installed builds know the routes).
+
+**Counts** (`log_guide_stat`, platform `web`, fire and forget, every error ignored): one `view` per guide and browser
+session (`sessionStorage`, key `meeplo.guide.view.<slug>`), `share` (the share button), `where_tap` («Ver n
+anuncios»), `listing_tap` (a listing or the cover photo), `rules_tap`, `video_tap`, `publisher_tap` and `site_tap`. Never
+`wish_add`: Deseos needs the app. Each carries the visit's source, the `?o=` code read as the server reads it (lower
+case, `-` as `_`) when it fits `^[a-z0-9_]{0,32}$`, else none. The publisher page counts nothing itself (the counts are
+per guide); its cards send `o=editorial`. The canonical address, and the link the share button shares, drop every
+parameter: `https://meeplo.com.mx/j/?s=<slug>`.
+
+**Indexing — one switch.** `NOINDEX` at the top of `assets/guide-rules.js` is `true` **until the legal texts 1.9 are
+published** (design §9, A.3.8). While it is, both pages add `<meta name="robots" content="noindex">` in every state and
+the Worker sends `X-Robots-Tag: noindex` on every answer under `/j/` and `/e/`. To open them to search engines: set it to
+`false` (and update the test that pins it), `node --test`, merge, deploy the Worker again, and add `/j/` and `/e/` to
+the sitemap (Meeplo-iOS's `sitemap` Edge Function). Until then neither page is in the sitemap.
+
+- `assets/guide-rules.js` — pure rules for both pages and the Worker (slugs, the source, addresses, the app's scheme,
+  the counts' body, labels, card pictures, titles and descriptions), tested with `node --test`
+  (`tests/guide-rules.test.mjs`).
+- `assets/guide-shell.js` — what both pages share (backend, download buttons, banner, sheet, counts);
+  `assets/guide.js` — the guide page; `assets/publisher.js` — the publisher page; `assets/guide.css` — their styles, on
+  top of `listing.css` and `store.css`.
+- **Trying it locally:** `?env=local&port=<API port>` (or `?env=staging`), only on localhost; the pages keep both on
+  their own links. Meeplo-iOS `supabase/tests/editoriales/seed_editorial_demo.sh <stack dir>` loads a test publisher
+  (`editorial-de-prueba`) with `volcanes-demo` and `mareas-demo` on an isolated stack with 092.
+
+```sh
+python3 -m http.server 8080
+open "http://localhost:8080/j/?s=mareas-demo&env=local&port=54321&o=ig_prueba"
+```
+
+**It goes live only once migration 092 is in production**: merging publishes both pages, and against a production
+without 092 every link shows the generic page.
+
 ## Link previews — `worker/` (live since 2026-11-21)
 
 A shared listing or store link shows its own photo, title and price in WhatsApp, iMessage, Telegram, Facebook and X
@@ -183,6 +234,15 @@ JavaScript, and GitHub Pages serves one static page for every `?id=`, so without
   `HTMLRewriter`. The words come from `listing-rules.js` and `store-rules.js`, so the preview, the page and Google
   agree. The image is the listing's first photo as its 640 px card (about 60 KB), or the store's cover, else its logo.
   Never the seller, their places or their distance.
+- **Game guides and publishers** (`/j/*`, `/e/*`, P164; **routes added in the repository, not deployed yet**: deploying
+  needs the owner's yes). A guide reads `browse_game_guide`, a publisher `browse_publisher_page`, as the web pages do
+  (no `p_in_app`); the words come from `guide-rules.js`. A guide's image is its first official photo, with its credit in
+  `og:image:alt`, else Meeplo's image; a publisher's is its logo, else Meeplo's image, **never a listing's photo**.
+  **Pending the owner's decision:** `GUIDE_PREVIEW_LISTING_PHOTO` at the top of `worker/preview.js` is `false` (the
+  legal session's recommendation: official photos or Meeplo's image only); `true` uses the newest listing's photo when a
+  guide has no official one, as design §9 first said. While `NOINDEX` in `guide-rules.js` is on, every answer under
+  `/j/` and `/e/` carries `X-Robots-Tag: noindex`. Official photos have no small copy like a listing's 640 px card, so
+  publishers' photos should be uploaded reasonably small (WhatsApp may skip a large image).
 - **When anything fails** (an unknown, sold or hidden listing or store, a timeout of 1.5 s, an error) the page goes out
   exactly as GitHub Pages served it. Every visitor gets the same HTML; nothing depends on the user agent.
 - **Old link forms:** `/l/<uuid>` and `/t/<slug>` get a 301 to their query form, the address 404.html's script sends a
@@ -193,12 +253,14 @@ JavaScript, and GitHub Pages serves one static page for every `?id=`, so without
   (`tests/preview.test.mjs`); `worker/worker.js` — the Worker; `worker/wrangler.toml` — its routes and production's
   publishable key.
 - **Trying it locally:** `npx wrangler@4 dev --config worker/wrangler.toml --env dev`, then open
-  `http://127.0.0.1:8787/l/?id=<uuid>`: it serves the live site through the Worker, against production.
+  `http://127.0.0.1:8787/l/?id=<uuid>`: it serves the live site through the Worker, against production. Against a local
+  stack and a local copy of the site, add `--var ORIGIN:http://127.0.0.1:8080 --var SUPABASE_URL:http://127.0.0.1:<API
+  port> --var SUPABASE_KEY:<its publishable key>`.
 - **Live:** meeplo.com.mx's DNS is on Cloudflare since 2026-11-21 (the site itself stays on GitHub Pages), and the Worker
   `meeplo-link-previews` was first deployed that day from `e1aa639`. How it was set up, what was checked and what to keep
   (SSL/TLS **Full**, mail records DNS only, *Email Address Obfuscation* and *Rocket Loader* off) is in Meeplo-iOS,
   *Link Previews.md*, section *Live*.
-- **Deploying again** (after a change to `worker/`, `listing-rules.js` or `store-rules.js`): from a clean checkout of
+- **Deploying again** (after a change to `worker/`, `listing-rules.js`, `store-rules.js` or `guide-rules.js`): from a clean checkout of
   `main`, `node --test`, then `npx wrangler@4 deploy --config worker/wrangler.toml` (Wrangler logs in to the owner's
   Cloudflare account by OAuth; the authorization link expires in about two minutes). Undo with `npx wrangler@4 delete`,
   or by removing the two routes in Cloudflare.
