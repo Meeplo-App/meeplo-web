@@ -144,25 +144,25 @@
     });
   }
 
+  // A relative date is wrapped in data-nosnippet when it is created: Google honours the attribute on span,
+  // div and section, and asks that it be present when a node is added rather than set afterwards.
   function fillFacts(listing) {
-    var facts = [];
-    facts.push(["Estado", rules.conditionLabel(listing)]);
-    if (listing.condition === "sealed" && listing.box_note) facts.push(["Detalles de la caja", listing.box_note]);
-    if (listing.completeness) facts.push(["Completo", listing.completeness]);
-    facts.push(["Categoría", rules.labels.category[listing.category] || listing.category]);
-    var languages = (listing.languages || []).map(function (l) { return rules.labels.language[l] || l; });
-    if (languages.length) facts.push(["Idioma", languages.join(", ")]);
-    if (listing.is_expansion) facts.push(["Tipo", "Expansión"]);
-    if (listing.extras) facts.push(["Extras", listing.extras]);
-    facts.push(["Publicado", rules.relativeDays(listing.created_at)]);
-    if (listing.confirmed_at) facts.push(["Confirmado", rules.relativeDays(listing.confirmed_at)]);
     var dl = $("facts");
     dl.textContent = "";
-    facts.forEach(function (pair) {
+    rules.listingFacts(listing).forEach(function (fact) {
       var dt = document.createElement("dt"), dd = document.createElement("dd");
-      dt.textContent = pair[0]; dd.textContent = pair[1];
+      dt.appendChild(factText(fact.label, fact.nosnippet));
+      dd.appendChild(factText(fact.value, fact.nosnippet));
       dl.appendChild(dt); dl.appendChild(dd);
     });
+  }
+
+  function factText(text, nosnippet) {
+    if (!nosnippet) return document.createTextNode(text);
+    var span = document.createElement("span");
+    span.setAttribute("data-nosnippet", "");
+    span.textContent = text;
+    return span;
   }
 
   function fillSeller(seller) {

@@ -62,6 +62,25 @@
     return months === 1 ? "hace 1 mes" : "hace " + months + " meses";
   }
 
+  // The listing's facts in the order the page shows them, each { label, value, nosnippet }. The dates are
+  // relative ("ayer"), so they are kept out of a search result's text: a stored snippet would keep saying
+  // "ayer" long after the day.
+  function listingFacts(listing, now) {
+    var facts = [];
+    function add(label, value, nosnippet) { facts.push({ label: label, value: value, nosnippet: !!nosnippet }); }
+    add("Estado", conditionLabel(listing));
+    if (listing.condition === "sealed" && listing.box_note) add("Detalles de la caja", listing.box_note);
+    if (listing.completeness) add("Completo", listing.completeness);
+    add("Categoría", labels.category[listing.category] || listing.category);
+    var languages = (listing.languages || []).map(function (l) { return labels.language[l] || l; });
+    if (languages.length) add("Idioma", languages.join(", "));
+    if (listing.is_expansion) add("Tipo", "Expansión");
+    if (listing.extras) add("Extras", listing.extras);
+    add("Publicado", relativeDays(listing.created_at, now), true);
+    if (listing.confirmed_at) add("Confirmado", relativeDays(listing.confirmed_at, now), true);
+    return facts;
+  }
+
   function ymd(date) {
     return [date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()];
   }
@@ -88,7 +107,7 @@
 
   // ---- Search engines ----------------------------------------------------------------------------
   // What Google reads once the page has rendered a listing. Never the seller: their name stays out of
-  // the title, the description and the structured data, and the page marks their block data-nosnippet.
+  // the title, the description and the structured data, and the page wraps their block in data-nosnippet.
 
   var SITE = "https://meeplo.com.mx";
 
@@ -166,6 +185,7 @@
     detectPlatform: detectPlatform,
     formatPrice: formatPrice,
     relativeDays: relativeDays,
+    listingFacts: listingFacts,
     photoURL: photoURL,
     avatarURL: avatarURL,
     androidIntentURL: androidIntentURL,

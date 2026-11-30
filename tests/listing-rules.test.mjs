@@ -103,3 +103,27 @@ test('a sealed copy with a note on its box is named so; the note alone on anothe
   assert.equal(rules.structuredData(boxed, UUID, []).offers.itemCondition, 'https://schema.org/NewCondition');
   assert.equal(rules.searchTitle(boxed), 'Catan sellado · $650 · Meeplo');
 });
+
+test('listingFacts lists the facts in the page order and keeps only the dates out of snippets', () => {
+  const now = new Date('2026-11-02T12:00:00Z');
+  const facts = rules.listingFacts({
+    condition: 'good', completeness: 'Completo', category: 'abstract', languages: ['es'],
+    is_expansion: true, extras: 'Fundas', created_at: '2026-11-01T08:00:00Z', confirmed_at: '2026-10-30T08:00:00Z',
+  }, now);
+  assert.deepEqual(facts.map((f) => [f.label, f.value, f.nosnippet]), [
+    ['Estado', 'Buen estado', false],
+    ['Completo', 'Completo', false],
+    ['Categoría', 'Abstracto', false],
+    ['Idioma', 'Español', false],
+    ['Tipo', 'Expansión', false],
+    ['Extras', 'Fundas', false],
+    ['Publicado', 'ayer', true],
+    ['Confirmado', 'hace 3 días', true],
+  ]);
+});
+test('listingFacts leaves out what a listing does not have', () => {
+  const facts = rules.listingFacts({ condition: 'sealed', box_note: 'Esquina golpeada', category: 'family', created_at: '2026-11-02T08:00:00Z' },
+    new Date('2026-11-02T12:00:00Z'));
+  assert.deepEqual(facts.map((f) => f.label), ['Estado', 'Detalles de la caja', 'Categoría', 'Publicado']);
+  assert.equal(facts[0].value, 'Sellado, caja con detalles');
+});

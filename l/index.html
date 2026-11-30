@@ -47,10 +47,11 @@
         <dl id="facts" class="facts"></dl>
         <p id="description" class="description"></p>
         <h2 class="about-title">Quien vende</h2>
-        <button id="seller" class="seller" type="button" data-needs-app="seller" data-nosnippet>
+        <!-- data-nosnippet counts only on span, div and section, so it wraps the seller's text, not the button. -->
+        <button id="seller" class="seller" type="button" data-needs-app="seller">
           <img id="seller-avatar" alt="" width="48" height="48" hidden>
           <span id="seller-avatar-fallback" class="avatar-fallback" aria-hidden="true"></span>
-          <span>
+          <span data-nosnippet>
             <span id="seller-name" class="name"></span>
             <span id="seller-rating" class="rating"></span>
           </span>
