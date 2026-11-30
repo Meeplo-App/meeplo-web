@@ -47,10 +47,13 @@ The listing page can appear in Google's results. Google runs the page's JavaScri
 - **Canonical address:** `https://meeplo.com.mx/l/?id=<uuid>`, whatever else the shared link carried (`utm_…`, `env`).
 - **Structured data:** a schema.org `Product` with one `Offer` (price, MXN, in stock, used or new), so a result can show the price.
 - **`robots`:** the static HTML has none, so a listing is indexable; the *not available* and *generic* states add `noindex`, so a sold or withdrawn listing leaves the results.
-- **The seller is never in it:** not in the title, the description or the structured data, and their block is `data-nosnippet`.
+- **The seller is never in it:** not in the title, the description or the structured data, and the text of their block is
+  wrapped in `data-nosnippet` (Google honours it only on `span`, `div` and `section`, so never on the button itself).
+- **No relative dates in a result:** «Publicado» and «Confirmado» read «ayer» or «hace 3 días», which a stored snippet would
+  keep saying long after; they are wrapped in `data-nosnippet` when the page adds them (`listingFacts` marks them).
   The page still shows their username to visitors, as before.
 
-The rules are in `assets/listing-rules.js` (`searchTitle`, `searchDescription`, `canonicalURL`, `structuredData`)
+The rules are in `assets/listing-rules.js` (`searchTitle`, `searchDescription`, `canonicalURL`, `structuredData`, `listingFacts`)
 and tested with the others. `404.html` keeps `noindex`; the store page (`/t/`) is indexable since the legal texts 1.4
 (see its section).
 
