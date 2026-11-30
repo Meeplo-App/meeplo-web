@@ -10,9 +10,10 @@
 
 var MASCOT = "https://meeplo.com.mx/assets/meeplo.png";
 
-// ==== GUIDE PREVIEW IMAGE SWITCH (pending the owner's decision) ===================================================
-// false: a guide's preview shows its first official photo, else Meeplo's image — what the legal session recommended.
-// true: without an official photo it shows the newest listing's photo instead, as the design (§9) first said.
+// ==== GUIDE PREVIEW IMAGE SWITCH (the owner chose «La imagen de Meeplo» on 2026-11-30) =============================
+// false: a guide's preview shows its first official photo, else Meeplo's image — the owner's choice, as the legal
+// session recommended. true: without an official photo it would show the newest listing's photo instead, as the
+// design (§9) first said.
 // A publisher's preview never shows a listing's photo, whatever this says.
 var GUIDE_PREVIEW_LISTING_PHOTO = false;
 // ===================================================================================================================

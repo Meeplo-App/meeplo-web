@@ -1,8 +1,11 @@
 // The public publisher page (/e/?s=<slug>, Meeplo-iOS P164): reads one public publisher through
 // browse_publisher_page and renders it read-only, as design §6 draws it: logo, name, «Editorial verificada»,
 // «Editorial fundadora», description, city, its site, Instagram and (only when it asked) a generic e-mail, then its
-// guides. No chat and no reviews (decided). Each guide opens /j/ with the source `editorial`, which is what
-// log_guide_stat counts there; this page counts nothing itself (the counts are per guide, contract §4).
+// guides. No chat and no reviews (decided).
+//
+// It counts with log_publisher_stat (platform web, contract §4b): one view per publisher and browser session, the
+// share button, and the taps on its site, Instagram and e-mail, each with the visit's source (`?o=`; `ficha` from a
+// guide). Opening one of its guides is not a page metric: the guide counts its view, with the source `editorial`.
 (function () {
   "use strict";
 
@@ -16,13 +19,20 @@
   var shell = window.MeeploShell;
   var $ = shell.$;
   var slug = rules.parsePublisherSlug(location.search);
+  var source = rules.parseSource(location.search);
+
+  function counter(metric) { return function () { shell.countPublisher(slug, metric, source); }; }
 
   function render(state) {
     $("publisher").hidden = state.kind !== "found";
     $("unavailable").hidden = state.kind !== "unavailable";
     $("generic").hidden = state.kind !== "generic";
-    if (state.kind === "found") fillPublisher(state.data);
-    else shell.noindex();
+    if (state.kind === "found") {
+      fillPublisher(state.data);
+      shell.countPublisherViewOnce(slug, source);
+    } else {
+      shell.noindex();
+    }
     shell.showBanner();
   }
 
@@ -48,15 +58,23 @@
     var links = $("links");
     links.textContent = "";
     var website = rules.safeURL(publisher.website);
-    if (website) links.appendChild(shell.linkOut("Sitio web", website));
-    if (publisher.instagram) links.appendChild(shell.linkOut("Instagram @" + publisher.instagram, rules.instagramURL(publisher.instagram)));
+    if (website) links.appendChild(shell.linkOut("Sitio web", website, null, counter("site_tap")));
+    if (publisher.instagram) {
+      links.appendChild(shell.linkOut("Instagram @" + publisher.instagram, rules.instagramURL(publisher.instagram), null,
+                                      counter("instagram_tap")));
+    }
     if (publisher.contact_email) {
       var mail = document.createElement("a");
       mail.href = "mailto:" + publisher.contact_email;
       mail.textContent = publisher.contact_email;
+      mail.addEventListener("click", counter("email_tap"));
       links.appendChild(mail);
     }
     links.hidden = !links.children.length;
+
+    shell.wireShare($("share"), $("share-done"),
+                    { title: publisher.name + " · Meeplo", text: rules.publisherDescription(publisher), url: rules.publisherURL(slug) },
+                    counter("share"));
 
     fillGuides(Array.isArray(publisher.guides) ? publisher.guides : [], publisher.name);
   }
@@ -114,5 +132,5 @@
     shell.read("browse_publisher_page", { p_slug: slug }).then(render);
   }
 
-  window.MeeploPage = { render: render, slug: slug, backend: shell.backend.url };
+  window.MeeploPage = { render: render, slug: slug, source: source, backend: shell.backend.url };
 })();

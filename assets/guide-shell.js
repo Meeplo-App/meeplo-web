@@ -1,6 +1,6 @@
 // What the guide page (/j/) and the publisher page (/e/) share, as store.js and listing.js do it: the backend, the
-// download buttons, the banner, the «Necesitas la app» sheet with «Abrir en la app», the counts and a few DOM
-// helpers. It sets window.MeeploShell; each page's own script (guide.js, publisher.js) does the rest.
+// download buttons, the banner, the «Necesitas la app» sheet with «Abrir en la app», the counts, the share button
+// and a few DOM helpers. It sets window.MeeploShell; each page's own script (guide.js, publisher.js) does the rest.
 (function () {
   "use strict";
 
@@ -65,25 +65,59 @@
     }).catch(function () { return { kind: "generic" }; });
   }
 
-  // log_guide_stat, fire and forget (contract §4): never awaited, never retried, every error ignored. keepalive lets
-  // it finish when the tap leaves the page.
-  function count(slug, metric, source) {
+  // A count, fire and forget (contract §4 and §4b): never awaited, never retried, every error ignored. keepalive
+  // lets it finish when the tap leaves the page.
+  function send(name, body) {
     try {
-      fetch(backend.url + "/rest/v1/rpc/log_guide_stat", {
-        method: "POST", headers: headers(), keepalive: true, body: JSON.stringify(rules.statBody(slug, metric, source)),
+      fetch(backend.url + "/rest/v1/rpc/" + name, {
+        method: "POST", headers: headers(), keepalive: true, body: JSON.stringify(body),
       }).catch(function () {});
     } catch (e) { /* counting never gets in the way */ }
   }
 
-  // One view per guide and browser session (sessionStorage, which the privacy notice 1.9 names); every load counts
+  // log_guide_stat: one more for a guide.
+  function count(slug, metric, source) {
+    send("log_guide_stat", rules.statBody(slug, metric, source));
+  }
+
+  // log_publisher_stat: one more for a publisher's page.
+  function countPublisher(slug, metric, source) {
+    send("log_publisher_stat", rules.publisherStatBody(slug, metric, source));
+  }
+
+  // Runs `then` once per browser session for `key` (sessionStorage, which the privacy notice 1.9 names); every load
   // when the browser keeps no session storage.
-  function countViewOnce(slug, source) {
+  function once(key, then) {
     var seen = false;
     try {
-      seen = sessionStorage.getItem(rules.viewKey(slug)) === "1";
-      if (!seen) sessionStorage.setItem(rules.viewKey(slug), "1");
+      seen = sessionStorage.getItem(key) === "1";
+      if (!seen) sessionStorage.setItem(key, "1");
     } catch (e) { /* private mode */ }
-    if (!seen) count(slug, "view", source);
+    if (!seen) then();
+  }
+
+  // One view per guide, or per publisher's page, and browser session.
+  function countViewOnce(slug, source) {
+    once(rules.viewKey(slug), function () { count(slug, "view", source); });
+  }
+  function countPublisherViewOnce(slug, source) {
+    once(rules.publisherViewKey(slug), function () { countPublisher(slug, "view", source); });
+  }
+
+  // The share button: the browser's share sheet where there is one, else the link copied, else the link shown.
+  // `onShare` (the count) runs once the sheet is asked for. `data` is { title, text, url }.
+  function wireShare(button, status, data, onShare) {
+    button.onclick = function () {
+      if (onShare) onShare();
+      if (navigator.share) {
+        navigator.share(data).catch(function () {});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(data.url).then(function () { status.textContent = "Enlace copiado"; },
+                                                     function () { status.textContent = data.url; });
+      } else {
+        status.textContent = data.url;
+      }
+    };
   }
 
   // ---- Head tags --------------------------------------------------------------------------------------------------
@@ -211,7 +245,10 @@
     href: href,
     read: read,
     count: count,
+    countPublisher: countPublisher,
     countViewOnce: countViewOnce,
+    countPublisherViewOnce: countPublisherViewOnce,
+    wireShare: wireShare,
     setSearchTags: setSearchTags,
     noindex: noindex,
     text: text,

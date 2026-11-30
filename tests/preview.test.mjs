@@ -144,7 +144,7 @@ test('a guide previews its first official photo, with the credit in its descript
 });
 
 test('a guide without official photos previews Meeplo\'s image, unless the switch asks for the listing\'s photo', () => {
-  assert.equal(preview.GUIDE_PREVIEW_LISTING_PHOTO, false, 'the legal session\'s recommendation until the owner decides');
+  assert.equal(preview.GUIDE_PREVIEW_LISTING_PHOTO, false, 'the owner chose Meeplo\'s image (2026-11-30)');
   const bare = { ...guide, photos: [] };
   const mascot = preview.guideTags(bare, 'mareas-demo', guideRules, API);
   assert.equal(mascot.image, preview.MASCOT);

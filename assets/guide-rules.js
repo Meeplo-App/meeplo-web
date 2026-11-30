@@ -27,8 +27,10 @@
                 "noviembre", "diciembre"];
   // The guides' colours as the apps draw them (iOS GameGuideArt.swift), Meeplo's purple for anything else.
   var COLORS = { blue: "#2e70d9", red: "#d94f3d", amber: "#d9941f", teal: "#1f9c8f", green: "#3d994a", purple: "#6b4ac7" };
-  // What the web counts (contract §4). Deseos needs the app, so the web never sends wish_add.
+  // What the web counts on a guide (contract §4). Deseos needs the app, so the web never sends wish_add.
   var METRICS = ["view", "share", "where_tap", "listing_tap", "rules_tap", "video_tap", "publisher_tap", "site_tap"];
+  // What the web counts on a publisher's page (contract §4b).
+  var PUBLISHER_METRICS = ["view", "share", "site_tap", "instagram_tap", "email_tap"];
 
   // ---- Addresses ------------------------------------------------------------------------------------------------
 
@@ -65,9 +67,10 @@
   function guideURL(slug) { return SITE + "/j/?s=" + slug; }
   function publisherURL(slug) { return SITE + "/e/?s=" + slug; }
 
-  // A guide's page from a publisher's page, counted with the source `editorial`.
+  // A guide's page from a publisher's page, counted with the source `editorial`; a publisher's page from a guide,
+  // with `ficha` (contract §4b).
   function guidePathFromPublisher(slug) { return "/j/?s=" + slug + "&o=editorial"; }
-  function publisherPath(slug) { return "/e/?s=" + slug; }
+  function publisherPathFromGuide(slug) { return "/e/?s=" + slug + "&o=ficha"; }
   function listingPath(id) { return "/l/?id=" + id; }
 
   // «Ver {n} anuncios» on the web: the catalog searched by the game's name.
@@ -107,16 +110,22 @@
 
   // ---- Counting ---------------------------------------------------------------------------------------------------
 
-  // log_guide_stat's body for the web. The source goes with every metric of the visit, and is left out when empty.
-  function statBody(slug, metric, source) {
-    if (METRICS.indexOf(metric) === -1) throw new Error("unknown metric " + metric);
-    var body = { p_slug: slug, p_metric: metric, p_platform: "web" };
-    if (source) body.p_source = source;
-    return body;
+  function body(metrics, slug, metric, source) {
+    if (metrics.indexOf(metric) === -1) throw new Error("unknown metric " + metric);
+    var value = { p_slug: slug, p_metric: metric, p_platform: "web" };
+    if (source) value.p_source = source;
+    return value;
   }
 
-  // The sessionStorage key that keeps a guide's view to one per browser session (contract §4).
+  // log_guide_stat's body for the web. The source goes with every metric of the visit, and is left out when empty.
+  function statBody(slug, metric, source) { return body(METRICS, slug, metric, source); }
+
+  // log_publisher_stat's body for the web, under the same rules (contract §4b).
+  function publisherStatBody(slug, metric, source) { return body(PUBLISHER_METRICS, slug, metric, source); }
+
+  // The sessionStorage keys that keep a view to one per guide, or per publisher, and browser session.
   function viewKey(slug) { return "meeplo.guide.view." + slug; }
+  function publisherViewKey(slug) { return "meeplo.publisher.view." + slug; }
 
   // ---- What a guide says ----------------------------------------------------------------------------------------
 
@@ -167,20 +176,16 @@
     });
   }
 
-  // A card's picture (contract §1.4): a publisher's guide shows its first official photo, with its credit, else the
-  // newest listing's photo; a Meeplo guide always the listing's. Null when the card has neither.
+  // A card's picture (contract §1.4), on a publisher's page and in «Si te gustó, prueba» (whose items carry
+  // official_photo_credit since 9a2a3da): a publisher's guide shows its first official photo, with its credit, else
+  // the newest listing's photo; a Meeplo guide always the listing's. An official photo without its credit is never
+  // shown. Null when the card has neither: the page draws the guide's colour.
   function cardPicture(card) {
-    if (card.official_photo_path && card.official_photo_credit) {
+    if (card.official_photo_path && typeof card.official_photo_credit === "string" && card.official_photo_credit.trim()) {
       return { bucket: "publisher-photos", path: card.official_photo_path, credit: card.official_photo_credit };
     }
     if (card.cover_photo_path) return { bucket: "listing-photos", path: card.cover_photo_path, credit: null };
     return null;
-  }
-
-  // «Si te gustó, prueba»: the listing's photo, or the guide's colour. try_next carries no credit for an official
-  // photo (contract §3.1), and an official photo never goes without its credit, so it is not shown there.
-  function tryNextPicture(item) {
-    return item.cover_photo_path ? { bucket: "listing-photos", path: item.cover_photo_path, credit: null } : null;
   }
 
   // «$550 a $800»; one price when both ends are the same.
@@ -253,6 +258,7 @@
   return {
     NOINDEX: NOINDEX,
     METRICS: METRICS,
+    PUBLISHER_METRICS: PUBLISHER_METRICS,
     normalizeSlug: normalizeSlug,
     parseGuideSlug: parseGuideSlug,
     parsePublisherSlug: parsePublisherSlug,
@@ -260,7 +266,7 @@
     guideURL: guideURL,
     publisherURL: publisherURL,
     guidePathFromPublisher: guidePathFromPublisher,
-    publisherPath: publisherPath,
+    publisherPathFromGuide: publisherPathFromGuide,
     listingPath: listingPath,
     searchPath: searchPath,
     publisherPhotoURL: publisherPhotoURL,
@@ -270,7 +276,9 @@
     appSchemeURL: appSchemeURL,
     androidIntentURL: androidIntentURL,
     statBody: statBody,
+    publisherStatBody: publisherStatBody,
     viewKey: viewKey,
+    publisherViewKey: publisherViewKey,
     releaseLabel: releaseLabel,
     releaseDateText: releaseDateText,
     guideColor: guideColor,
@@ -279,7 +287,6 @@
     strings: strings,
     officialPhotos: officialPhotos,
     cardPicture: cardPicture,
-    tryNextPicture: tryNextPicture,
     priceRange: priceRange,
     listingLine: listingLine,
     listingsLabel: listingsLabel,

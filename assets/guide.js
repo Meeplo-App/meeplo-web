@@ -115,7 +115,7 @@
     if (publisher) {
       var a = $("publisher-link");
       a.textContent = publisher.name;
-      a.href = shell.href(rules.publisherPath(publisher.slug));
+      a.href = shell.href(rules.publisherPathFromGuide(publisher.slug));
       a.onclick = counter("publisher_tap");
       // An SVG element has no `hidden` property: the attribute itself.
       $("publisher-seal").toggleAttribute("hidden", !publisher.is_verified);
@@ -130,23 +130,9 @@
     }
     box.hidden = !box.children.length;
 
-    $("share").onclick = share(guide);
-  }
-
-  // The browser's share sheet where there is one, else the link copied. Counted once the sheet is asked for.
-  function share(guide) {
-    return function () {
-      count("share");
-      var url = rules.guideURL(slug);
-      if (navigator.share) {
-        navigator.share({ title: guide.name + " · Meeplo", text: guide.hook || guide.name, url: url }).catch(function () {});
-      } else if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(function () { $("share-done").textContent = "Enlace copiado"; },
-                                                function () { $("share-done").textContent = url; });
-      } else {
-        $("share-done").textContent = url;
-      }
-    };
+    shell.wireShare($("share"), $("share-done"),
+                    { title: guide.name + " · Meeplo", text: guide.hook || guide.name, url: rules.guideURL(slug) },
+                    counter("share"));
   }
 
   function fillFacts(guide) {
@@ -234,13 +220,14 @@
     $("site-block").hidden = !box.children.length;
   }
 
-  // «Si te gustó, prueba»: other guides this page may open, each with the listing's photo or its colour.
+  // «Si te gustó, prueba»: other guides this page may open, each with its official photo and credit, the listing's
+  // photo or its colour.
   function fillNext(items) {
     var list = $("next");
     list.textContent = "";
     items.forEach(function (item) {
       if (!item || !rules.normalizeSlug(item.slug, 1)) return;
-      list.appendChild(guideCard(item, shell.href("/j/?s=" + item.slug), rules.tryNextPicture(item)));
+      list.appendChild(guideCard(item, shell.href("/j/?s=" + item.slug), rules.cardPicture(item)));
     });
     $("next-block").hidden = !list.children.length;
   }
@@ -256,9 +243,10 @@
     if (picture) {
       var img = document.createElement("img");
       img.src = shell.photoURL(picture);
-      img.alt = "";
+      img.alt = picture.credit ? "Foto de " + item.name : "";
       img.loading = "lazy";
       art.appendChild(img);
+      if (picture.credit) art.appendChild(shell.text("span", "photo-credit", picture.credit));
     } else {
       art.appendChild(shell.text("span", "motif motif-" + (item.motif || "mosaic"), ""));
     }

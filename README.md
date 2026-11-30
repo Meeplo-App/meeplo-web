@@ -180,8 +180,8 @@ Static pages that fill themselves with one call each, with the publishable key, 
 
 | Page | Call | What shows |
 | --- | --- | --- |
-| `/j/?s=<guide>` | `browse_game_guide(p_slug)` (no `p_in_app`) | a publisher's official photos, each with its credit («Foto: Editorial X»), else the newest listing's photo (it opens the listing), else the guide's colour and drawing; «Nueva», «Preventa» or «Próximamente» with «Sale el …»; the name, «por Editorial X ✓» (to `/e/`), the hook and credit; players, length, age, difficulty and time to explain, the language note; «En pocas palabras», «Cómo se juega», «Por qué engancha», «Ideal para»; «Reglas» (Ver PDF, Ver video: links out, never embedded); «Si lo compras usado, revisa»; «Dónde conseguirlo» (the price range, the six newest listings anyone may open, each to `/l/?id=`, never the seller; «Ver n anuncios» to `/buscar/?q=<name>`; «Agregar a deseos» opens the download sheet); «Preventa en el sitio de la editorial» (in the hero) or «Sitio de la editorial»; «Si te gustó, prueba» |
-| `/e/?s=<publisher>` | `browse_publisher_page(p_slug)` | logo, name, «Editorial verificada», «Editorial fundadora», description, city, its website, Instagram and (only when it asked) a generic e-mail; «Sus juegos», its guides as cards, each to `/j/?s=<slug>&o=editorial` |
+| `/j/?s=<guide>` | `browse_game_guide(p_slug)` (no `p_in_app`) | a publisher's official photos, each with its credit («Foto: Editorial X»), else the newest listing's photo (it opens the listing), else the guide's colour and drawing; «Nueva», «Preventa» or «Próximamente» with «Sale el …»; the name, «por Editorial X ✓» (to `/e/?s=<slug>&o=ficha`), the hook and credit; players, length, age, difficulty and time to explain, the language note; «En pocas palabras», «Cómo se juega», «Por qué engancha», «Ideal para»; «Reglas» (Ver PDF, Ver video: links out, never embedded); «Si lo compras usado, revisa»; «Dónde conseguirlo» (the price range, the six newest listings anyone may open, each to `/l/?id=`, never the seller; «Ver n anuncios» to `/buscar/?q=<name>`; «Agregar a deseos» opens the download sheet); «Preventa en el sitio de la editorial» (in the hero) or «Sitio de la editorial»; «Si te gustó, prueba» (an official photo there with its credit, else the listing's photo, else the colour) |
+| `/e/?s=<publisher>` | `browse_publisher_page(p_slug)` | logo, name, «Editorial verificada», «Editorial fundadora», description, «Compartir», city, its website, Instagram and (only when it asked) a generic e-mail; «Sus juegos», its guides as cards, each to `/j/?s=<slug>&o=editorial` |
 
 No chat and no reviews (decided). *Not available* («Esta ficha ya no está disponible.», «Esta editorial no está
 disponible.») for `NOT_FOUND`, and the *generic* page with no slug or a failed request, as on `/t/`. «Ver la ficha en
@@ -190,13 +190,15 @@ la app» and Deseos open the download sheet; on Android its «Abrir en la app» 
 or the route is missing); on iPhone it stays hidden while `IOS_SCHEME_REGISTERED` is false, as on `/l/` and `/t/`.
 `.well-known/` does not list `/j/` or `/e/` yet (design §9: only once most installed builds know the routes).
 
-**Counts** (`log_guide_stat`, platform `web`, fire and forget, every error ignored): one `view` per guide and browser
-session (`sessionStorage`, key `meeplo.guide.view.<slug>`), `share` (the share button), `where_tap` («Ver n
+**Counts** (platform `web`, fire and forget, every error ignored). A guide (`log_guide_stat`): one `view` per guide and
+browser session (`sessionStorage`, key `meeplo.guide.view.<slug>`), `share` (the share button), `where_tap` («Ver n
 anuncios»), `listing_tap` (a listing or the cover photo), `rules_tap`, `video_tap`, `publisher_tap` and `site_tap`. Never
-`wish_add`: Deseos needs the app. Each carries the visit's source, the `?o=` code read as the server reads it (lower
-case, `-` as `_`) when it fits `^[a-z0-9_]{0,32}$`, else none. The publisher page counts nothing itself (the counts are
-per guide); its cards send `o=editorial`. The canonical address, and the link the share button shares, drop every
-parameter: `https://meeplo.com.mx/j/?s=<slug>`.
+`wish_add`: Deseos needs the app. A publisher's page (`log_publisher_stat`): one `view` per publisher and browser
+session (key `meeplo.publisher.view.<slug>`), `share`, `site_tap`, `instagram_tap` and `email_tap`; opening one of its
+guides counts on the guide, with the source `editorial`. Each count carries the visit's source, the `?o=` code read as
+the server reads it (lower case, `-` as `_`) when it fits `^[a-z0-9_]{0,32}$`, else none; a guide's link to its
+publisher sends `o=ficha`. The canonical address, and the link the share button shares, drop every parameter:
+`https://meeplo.com.mx/j/?s=<slug>`, `https://meeplo.com.mx/e/?s=<slug>`.
 
 **Indexing — one switch.** `NOINDEX` at the top of `assets/guide-rules.js` is `true` **until the legal texts 1.9 are
 published** (design §9, A.3.8). While it is, both pages add `<meta name="robots" content="noindex">` in every state and
@@ -238,11 +240,11 @@ JavaScript, and GitHub Pages serves one static page for every `?id=`, so without
   needs the owner's yes). A guide reads `browse_game_guide`, a publisher `browse_publisher_page`, as the web pages do
   (no `p_in_app`); the words come from `guide-rules.js`. A guide's image is its first official photo, with its credit in
   `og:image:alt`, else Meeplo's image; a publisher's is its logo, else Meeplo's image, **never a listing's photo**.
-  **Pending the owner's decision:** `GUIDE_PREVIEW_LISTING_PHOTO` at the top of `worker/preview.js` is `false` (the
-  legal session's recommendation: official photos or Meeplo's image only); `true` uses the newest listing's photo when a
-  guide has no official one, as design §9 first said. While `NOINDEX` in `guide-rules.js` is on, every answer under
-  `/j/` and `/e/` carries `X-Robots-Tag: noindex`. Official photos have no small copy like a listing's 640 px card, so
-  publishers' photos should be uploaded reasonably small (WhatsApp may skip a large image).
+  `GUIDE_PREVIEW_LISTING_PHOTO` at the top of `worker/preview.js` stays `false`: the owner chose Meeplo's image on
+  2026-11-30 (official photos or Meeplo's image only, as the legal session recommended); `true` would use the newest
+  listing's photo when a guide has no official one, as design §9 first said. While `NOINDEX` in `guide-rules.js` is on,
+  every answer under `/j/` and `/e/` carries `X-Robots-Tag: noindex`. Official photos have no small copy like a
+  listing's 640 px card, so publishers' photos should be uploaded reasonably small (WhatsApp may skip a large image).
 - **When anything fails** (an unknown, sold or hidden listing or store, a timeout of 1.5 s, an error) the page goes out
   exactly as GitHub Pages served it. Every visitor gets the same HTML; nothing depends on the user agent.
 - **Old link forms:** `/l/<uuid>` and `/t/<slug>` get a 301 to their query form, the address 404.html's script sends a

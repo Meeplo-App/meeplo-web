@@ -85,6 +85,8 @@
 .guide-card .hook-line { font-size: 15px; line-height: 1.45; }
 
 /* The publisher's cover, on store.css's */
+.cover .share { border-color: transparent; }
+.cover .share-done { align-self: center; color: #fff; font-size: 14px; }
 .founder { justify-self: start; display: inline-block; margin: 8px 0 0; padding: 3px 12px; border-radius: 999px; background: #ffffff2e; font-size: 13px; font-weight: 650; }
 
 @media (max-width: 760px) {

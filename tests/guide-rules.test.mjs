@@ -51,6 +51,7 @@ test('the canonical address drops every parameter', () => {
   assert.equal(rules.guideURL('mareas-demo'), 'https://meeplo.com.mx/j/?s=mareas-demo');
   assert.equal(rules.publisherURL('editorial-de-prueba'), 'https://meeplo.com.mx/e/?s=editorial-de-prueba');
   assert.equal(rules.guidePathFromPublisher('mareas-demo'), '/j/?s=mareas-demo&o=editorial');
+  assert.equal(rules.publisherPathFromGuide('editorial-de-prueba'), '/e/?s=editorial-de-prueba&o=ficha');
   assert.equal(rules.listingPath('0b6f3c1e-5d2a-4f7b-9c8e-1a2b3c4d5e6f'), '/l/?id=0b6f3c1e-5d2a-4f7b-9c8e-1a2b3c4d5e6f');
   assert.equal(rules.searchPath('Código Secreto'), '/buscar/?q=C%C3%B3digo%20Secreto');
 });
@@ -87,7 +88,22 @@ test('a count is a web count with the visit\'s source, left out when empty; neve
   }
   assert.throws(() => rules.statBody('a', 'wish_add', ''));
   assert.throws(() => rules.statBody('a', 'views', ''));
+  assert.throws(() => rules.statBody('a', 'instagram_tap', ''), 'a page metric is not a guide metric');
   assert.equal(rules.viewKey('mareas-demo'), 'meeplo.guide.view.mareas-demo');
+});
+
+test('a publisher\'s page counts its own metrics, with the visit\'s source (contract §4b)', () => {
+  assert.deepEqual(rules.publisherStatBody('editorial-de-prueba', 'view', 'ficha'),
+    { p_slug: 'editorial-de-prueba', p_metric: 'view', p_platform: 'web', p_source: 'ficha' });
+  assert.deepEqual(rules.publisherStatBody('editorial-de-prueba', 'email_tap', ''),
+    { p_slug: 'editorial-de-prueba', p_metric: 'email_tap', p_platform: 'web' });
+  for (const metric of ['share', 'site_tap', 'instagram_tap']) {
+    assert.equal(rules.publisherStatBody('a', metric, '').p_metric, metric);
+  }
+  assert.throws(() => rules.publisherStatBody('a', 'where_tap', ''), 'a guide metric is not a page metric');
+  assert.throws(() => rules.publisherStatBody('a', 'publisher_tap', ''));
+  assert.equal(rules.publisherViewKey('editorial-de-prueba'), 'meeplo.publisher.view.editorial-de-prueba');
+  assert.notEqual(rules.publisherViewKey('azul'), rules.viewKey('azul'));
 });
 
 test('«Preventa» and «Próximamente», with the release date only then', () => {
@@ -119,10 +135,12 @@ test('an official photo never goes without its credit', () => {
   assert.deepEqual(rules.cardPicture({ official_photo_path: 'o.jpg', official_photo_credit: null, cover_photo_path: 'l.jpg' }),
     { bucket: 'listing-photos', path: 'l.jpg', credit: null });
   assert.equal(rules.cardPicture({ official_photo_path: null, cover_photo_path: null }), null);
-  // «Si te gustó, prueba» carries no credit, so only the listing's photo.
-  assert.deepEqual(rules.tryNextPicture({ cover_photo_path: 'l.jpg', official_photo_path: 'o.jpg' }),
-    { bucket: 'listing-photos', path: 'l.jpg', credit: null });
-  assert.equal(rules.tryNextPicture({ cover_photo_path: null, official_photo_path: 'o.jpg' }), null);
+  // «Si te gustó, prueba» items carry official_photo_credit (9a2a3da): the same rule as a card.
+  assert.deepEqual(rules.cardPicture({ cover_photo_path: null, official_photo_path: 'o.jpg', official_photo_credit: 'Foto: Y' }),
+    { bucket: 'publisher-photos', path: 'o.jpg', credit: 'Foto: Y' });
+  assert.deepEqual(rules.cardPicture({ cover_photo_path: 'l.jpg', official_photo_path: 'o.jpg' }),
+    { bucket: 'listing-photos', path: 'l.jpg', credit: null }, 'an older answer without the credit');
+  assert.equal(rules.cardPicture({ cover_photo_path: null, official_photo_path: 'o.jpg', official_photo_credit: ' ' }), null);
 });
 
 test('«Dónde conseguirlo» says the price and condition, never the seller', () => {
