@@ -171,3 +171,61 @@ test('titles and descriptions for search engines and previews', () => {
   assert.equal(rules.imageType('p/logo.PNG'), 'image/png');
   assert.equal(rules.imageType('p/foto.jpg'), 'image/jpeg');
 });
+
+// ---- A publisher's page: colour, cover, sections and contact (Task 12) ----
+
+test('the brand colour reaches the page; without a valid one, Meeplo\'s purple', () => {
+  assert.equal(rules.publisherBrandColor({ brand_color: '#2A6B4F' }), '#2A6B4F');
+  assert.equal(rules.publisherBrandColor({ brand_color: '#2a6b4f' }), '#2A6B4F');
+  for (const bad of [undefined, null, '', 'red', '#FFF', '2A6B4F', '#2A6B4FZ']) {
+    assert.equal(rules.publisherBrandColor({ brand_color: bad }), '#4A44C6', String(bad));
+  }
+  assert.equal(rules.publisherBrandColor({}), '#4A44C6', 'production still lacks 093');
+  assert.equal(rules.publisherBrandColor(null), '#4A44C6');
+});
+
+test('text over the brand colour is dark when its relative luminance is above 0.179, white otherwise', () => {
+  assert.equal(rules.brandTextIsDark('#FFFFFF'), true);
+  assert.equal(rules.brandTextIsDark('#F1C24B'), true);
+  assert.equal(rules.brandTextIsDark('#4A44C6'), false);
+  assert.equal(rules.brandTextIsDark('#2A6B4F'), false);
+  assert.equal(rules.brandTextIsDark('#000000'), false);
+  assert.equal(rules.brandTextIsDark('nonsense'), false);
+});
+
+test('the cover photo needs a path; its focus is 0 to 1 and defaults to the middle', () => {
+  assert.equal(rules.publisherCoverPath({ cover_photo_path: 'p/cover.jpg' }), 'p/cover.jpg');
+  assert.equal(rules.publisherCoverPath({ cover_photo_path: '' }), null);
+  assert.equal(rules.publisherCoverPath({}), null);
+  assert.equal(rules.publisherCoverFocus({ cover_photo_focus: 0.25 }), 0.25);
+  assert.equal(rules.publisherCoverFocus({ cover_photo_focus: 7 }), 1);
+  assert.equal(rules.publisherCoverFocus({ cover_photo_focus: -1 }), 0);
+  assert.equal(rules.publisherCoverFocus({}), 0.5);
+  assert.equal(rules.publisherCoverFocus({ cover_photo_focus: 'x' }), 0.5);
+});
+
+test('sections: preorder, coming soon, then the rest, never empty, each in its input order', () => {
+  const g = (slug, release_status) => ({ slug, release_status });
+  const sections = rules.publisherSections([g('a'), g('b', 'coming_soon'), g('c', 'preorder'), g('d', 'released'), g('e', 'preorder'), g('f', null)]);
+  assert.deepEqual(sections.map((s) => [s.id, s.title, s.guides.map((x) => x.slug)]), [
+    ['preorder', 'En preventa', ['c', 'e']],
+    ['coming_soon', 'Próximamente', ['b']],
+    ['rest', 'Sus juegos', ['a', 'd', 'f']],
+  ]);
+  assert.deepEqual(rules.publisherSections([g('a')]).map((s) => s.id), ['rest']);
+  assert.deepEqual(rules.publisherSections([g('a', 'coming_soon')]).map((s) => s.id), ['coming_soon']);
+  assert.deepEqual(rules.publisherSections([]), []);
+  assert.deepEqual(rules.publisherSections(null), []);
+});
+
+test('contact buttons: Instagram, Sitio web, Correo, only those present', () => {
+  const all = rules.publisherContacts({ instagram: 'editorialx', website: 'https://ex.com', contact_email: 'hola@ex.com' });
+  assert.deepEqual(all.map((c) => [c.kind, c.label, c.href]), [
+    ['instagram', 'Instagram', 'https://instagram.com/editorialx'],
+    ['site', 'Sitio web', 'https://ex.com'],
+    ['email', 'Correo', 'mailto:hola@ex.com'],
+  ]);
+  assert.deepEqual(rules.publisherContacts({ website: 'https://ex.com' }).map((c) => c.kind), ['site']);
+  assert.deepEqual(rules.publisherContacts({ website: 'http://ex.com', contact_email: ' ' }), []);
+  assert.deepEqual(rules.publisherContacts({}), []);
+});

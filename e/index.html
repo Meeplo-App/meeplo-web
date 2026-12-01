@@ -57,20 +57,18 @@
           <button id="share" class="share" type="button">Compartir</button>
           <span id="share-done" class="share-done" role="status"></span>
         </div>
+        <div id="links" class="cover-links" aria-label="Contacto" hidden></div>
       </div>
 
-      <section class="visit" aria-label="Contacto">
+      <section class="visit" aria-label="Datos">
         <dl id="facts" class="facts" hidden>
           <dt>Ciudad</dt><dd id="city"></dd>
         </dl>
-        <div id="links" class="links"></div>
       </section>
 
-      <section class="block" aria-labelledby="games-title">
-        <h2 id="games-title" class="block-title">Sus juegos</h2>
-        <ul id="guides" class="guide-cards wide"></ul>
-        <p id="guides-empty" class="empty" hidden>Pronto verás aquí sus juegos.</p>
-      </section>
+      <!-- «En preventa», «Próximamente» and «Sus juegos», filled by assets/publisher.js; none empty. -->
+      <div id="sections"></div>
+      <p id="guides-empty" class="empty" hidden>Pronto verás aquí sus juegos.</p>
     </article>
 
     <!-- Not available: unknown, not public -->

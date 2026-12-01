@@ -87,6 +87,19 @@
 /* The publisher's cover, on store.css's */
 .cover .share { border-color: transparent; }
 .cover .share-done { align-self: center; color: #fff; font-size: 14px; }
+.cover-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.cover-links a { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 16px; border-radius: 999px; background: #ffffff2e; color: inherit; font-size: 15px; font-weight: 650; text-decoration: none; }
+.cover-links a:hover { background: #ffffff47; }
+.cover-links a:focus-visible, .cover .share:focus-visible { outline-color: currentColor; }
+.cover.light { color: #1b1830; }
+.cover.light .founder, .cover.light .cover-links a { background: #0000001a; }
+.cover.light .cover-links a:hover { background: #00000029; }
+.cover.light .verified .seal { color: #1b1830; }
+.cover.light .verified .seal path:last-child { stroke: var(--brand); }
+.cover.light .cover-actions .store { background: #1b1830; color: #fff; }
+.cover.light .share-done { color: #1b1830; }
+.cover.light::before { background: linear-gradient(160deg, transparent 30%, #0000001f); }
+.cover.light.style-board::before { background: repeating-linear-gradient(45deg, #ffffff40 0 18px, transparent 18px 36px), linear-gradient(160deg, transparent 30%, #0000001f); }
 .founder { justify-self: start; display: inline-block; margin: 8px 0 0; padding: 3px 12px; border-radius: 999px; background: #ffffff2e; font-size: 13px; font-weight: 650; }
 
 @media (max-width: 760px) {

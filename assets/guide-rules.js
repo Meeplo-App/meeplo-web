@@ -214,6 +214,58 @@
     return count + " en venta" + (from ? " · desde " + from : "");
   }
 
+  // ---- A publisher's colour, cover, sections and contact (migration 093) ----------------------------------------
+
+  var PUBLISHER_PURPLE = "#4A44C6";
+
+  // The publisher's brand colour (`#RRGGBB`), or Meeplo's purple when missing or malformed (production lacks 093).
+  function publisherBrandColor(publisher) {
+    var color = publisher && publisher.brand_color;
+    return typeof color === "string" && /^#[0-9a-fA-F]{6}$/.test(color) ? color.toUpperCase() : PUBLISHER_PURPLE;
+  }
+
+  // Dark text over a light colour, as the apps do: relative luminance (WCAG) above 0.179.
+  function brandTextIsDark(hex) {
+    if (typeof hex !== "string" || !/^#[0-9a-fA-F]{6}$/.test(hex)) return false;
+    var channels = [1, 3, 5].map(function (i) {
+      var c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2] > 0.179;
+  }
+
+  // The cover photo's path in publisher-photos, or null; its focus 0…1 (the middle when missing).
+  function publisherCoverPath(publisher) {
+    return publisher && typeof publisher.cover_photo_path === "string" && publisher.cover_photo_path ? publisher.cover_photo_path : null;
+  }
+  function publisherCoverFocus(publisher) {
+    var focus = publisher && publisher.cover_photo_focus;
+    return typeof focus === "number" && isFinite(focus) ? Math.min(1, Math.max(0, focus)) : 0.5;
+  }
+
+  // The page's sections, as the apps order them: «En preventa», «Próximamente», then «Sus juegos»; none empty, each
+  // keeping the order the server sent.
+  function publisherSections(guides) {
+    var list = Array.isArray(guides) ? guides : [];
+    var sections = [
+      { id: "preorder", title: "En preventa", guides: list.filter(function (g) { return g && g.release_status === "preorder"; }) },
+      { id: "coming_soon", title: "Próximamente", guides: list.filter(function (g) { return g && g.release_status === "coming_soon"; }) },
+      { id: "rest", title: "Sus juegos", guides: list.filter(function (g) { return g && g.release_status !== "preorder" && g.release_status !== "coming_soon"; }) },
+    ];
+    return sections.filter(function (section) { return section.guides.length > 0; });
+  }
+
+  // The contact buttons, in order: Instagram, Sitio web, Correo; only those present.
+  function publisherContacts(publisher) {
+    var contacts = [];
+    if (publisher.instagram) contacts.push({ kind: "instagram", label: "Instagram", href: instagramURL(publisher.instagram) });
+    var website = safeURL(publisher.website);
+    if (website) contacts.push({ kind: "site", label: "Sitio web", href: website });
+    var email = typeof publisher.contact_email === "string" ? publisher.contact_email.trim() : "";
+    if (email) contacts.push({ kind: "email", label: "Correo", href: "mailto:" + email });
+    return contacts;
+  }
+
   // ---- Search engines and previews --------------------------------------------------------------------------------
   // The page sets these once it loads; the Worker writes the same words into the preview.
 
@@ -272,6 +324,12 @@
     publisherPhotoURL: publisherPhotoURL,
     listingPhotoURL: listingPhotoURL,
     safeURL: safeURL,
+    publisherBrandColor: publisherBrandColor,
+    brandTextIsDark: brandTextIsDark,
+    publisherCoverPath: publisherCoverPath,
+    publisherCoverFocus: publisherCoverFocus,
+    publisherSections: publisherSections,
+    publisherContacts: publisherContacts,
     instagramURL: instagramURL,
     appSchemeURL: appSchemeURL,
     androidIntentURL: androidIntentURL,

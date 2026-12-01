@@ -1,7 +1,7 @@
 // The public publisher page (/e/?s=<slug>, Meeplo-iOS P164): reads one public publisher through
 // browse_publisher_page and renders it read-only, as design §6 draws it: logo, name, «Editorial verificada»,
-// «Editorial fundadora», description, city, its site, Instagram and (only when it asked) a generic e-mail, then its
-// guides. No chat and no reviews (decided).
+// «Editorial fundadora», description and its Instagram, site and e-mail buttons over a cover in its brand colour (its
+// photo when it has one), city, then its guides in «En preventa», «Próximamente» and «Sus juegos». No chat and no reviews (decided).
 //
 // It counts with log_publisher_stat (platform web, contract §4b): one view per publisher and browser session, the
 // share button, and the taps on its site, Instagram and e-mail, each with the visit's source (`?o=`; `ficha` from a
@@ -55,35 +55,76 @@
 
     $("city").textContent = publisher.city || "";
     $("facts").hidden = !publisher.city;
-    var links = $("links");
-    links.textContent = "";
-    var website = rules.safeURL(publisher.website);
-    if (website) links.appendChild(shell.linkOut("Sitio web", website, null, counter("site_tap")));
-    if (publisher.instagram) {
-      links.appendChild(shell.linkOut("Instagram @" + publisher.instagram, rules.instagramURL(publisher.instagram), null,
-                                      counter("instagram_tap")));
-    }
-    if (publisher.contact_email) {
-      var mail = document.createElement("a");
-      mail.href = "mailto:" + publisher.contact_email;
-      mail.textContent = publisher.contact_email;
-      mail.addEventListener("click", counter("email_tap"));
-      links.appendChild(mail);
-    }
-    links.hidden = !links.children.length;
+    fillContacts(publisher);
+    fillCover(publisher);
 
     shell.wireShare($("share"), $("share-done"),
                     { title: publisher.name + " · Meeplo", text: rules.publisherDescription(publisher), url: rules.publisherURL(slug) },
                     counter("share"));
 
-    fillGuides(Array.isArray(publisher.guides) ? publisher.guides : [], publisher.name);
+    fillGuides(Array.isArray(publisher.guides) ? publisher.guides : []);
+  }
+
+  // The cover as the apps' store page draws it: the brand colour (purple when missing), the photo when there is one
+  // (else the pattern), and dark text when the colour is light. Over a photo the text stays white, on the scrim.
+  function fillCover(publisher) {
+    var cover = $("cover");
+    var color = rules.publisherBrandColor(publisher);
+    cover.style.setProperty("--brand", color);
+    var path = rules.publisherCoverPath(publisher);
+    cover.classList.toggle("with-photo", !!path);
+    if (path) {
+      cover.style.setProperty("--cover-photo", 'url("' + rules.publisherPhotoURL(shell.backend.url, path) + '")');
+      cover.style.setProperty("--cover-focus", Math.round(rules.publisherCoverFocus(publisher) * 100) + "%");
+    } else {
+      cover.style.removeProperty("--cover-photo");
+      cover.style.removeProperty("--cover-focus");
+    }
+    cover.classList.toggle("light", !path && rules.brandTextIsDark(color));
+  }
+
+  // Instagram, Sitio web and Correo over the cover, only those present.
+  var CONTACT_METRIC = { instagram: "instagram_tap", site: "site_tap", email: "email_tap" };
+  function fillContacts(publisher) {
+    var links = $("links");
+    links.textContent = "";
+    rules.publisherContacts(publisher).forEach(function (contact) {
+      var a;
+      if (contact.kind === "email") {
+        a = document.createElement("a");
+        a.href = contact.href;
+        a.textContent = contact.label;
+        a.addEventListener("click", counter(CONTACT_METRIC.email));
+      } else {
+        a = shell.linkOut(contact.label, contact.href, null, counter(CONTACT_METRIC[contact.kind]));
+      }
+      links.appendChild(a);
+    });
+    links.hidden = !links.children.length;
   }
 
   // «Sus juegos»: each card with its official photo and credit (else a listing's photo, else its colour), its name,
   // players and length, «Nueva», «Preventa» or «Próximamente», and how many are for sale.
-  function fillGuides(guides, publisherName) {
-    var list = $("guides");
-    list.textContent = "";
+  function fillGuides(guides) {
+    var holder = $("sections");
+    holder.textContent = "";
+    rules.publisherSections(guides.filter(function (card) { return card && rules.normalizeSlug(card.slug, 1); })).forEach(function (section) {
+      var block = document.createElement("section");
+      block.className = "block";
+      block.setAttribute("aria-labelledby", "title-" + section.id);
+      var title = shell.text("h2", "block-title", section.title);
+      title.id = "title-" + section.id;
+      var list = document.createElement("ul");
+      list.className = "guide-cards wide";
+      block.appendChild(title);
+      block.appendChild(list);
+      holder.appendChild(block);
+      fillCards(list, section.guides);
+    });
+    $("guides-empty").hidden = holder.children.length > 0;
+  }
+
+  function fillCards(list, guides) {
     guides.forEach(function (card) {
       if (!card || !rules.normalizeSlug(card.slug, 1)) return;
       var li = document.createElement("li");
@@ -120,7 +161,6 @@
       li.appendChild(a);
       list.appendChild(li);
     });
-    $("guides-empty").hidden = list.children.length > 0;
   }
 
   shell.fillStores();
