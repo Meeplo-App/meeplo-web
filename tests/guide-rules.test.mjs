@@ -257,7 +257,10 @@ test('/e/ reads as the iPhone: founder seal above the name, «Editorial» under 
   const css = readFileSync(new URL('../assets/guide.css', import.meta.url), 'utf8');
   const script = readFileSync(new URL('../assets/publisher.js', import.meta.url), 'utf8');
   assert.ok(html.indexOf('id="founder"') < html.indexOf('id="name"'), 'the founder seal comes before the name');
-  assert.match(html, /✦ EDITORIAL FUNDADORA/);
+  assert.match(html, /✦ <\/span>EDITORIAL FUNDADORA/);
+  assert.doesNotMatch(html, /<p[^>]*id="founder"[^>]*aria-label/, 'no aria-label on a paragraph');
+  assert.match(html, /id="links"[^>]*role="group"/, 'the contact group has a role that takes a name');
+  assert.match(script, /aria-label", contact\.label \+ " de "/, 'every contact button names the publisher');
   assert.ok(html.indexOf('class="kind">Editorial<') > html.indexOf('id="name"'), '«Editorial» under the name');
   assert.ok(html.indexOf('class="kind">Editorial<') < html.indexOf('id="verified"'), 'and «Editorial verificada» after it');
   assert.doesNotMatch(html, /Pronto verás aquí sus juegos/);

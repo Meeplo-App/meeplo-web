@@ -45,7 +45,7 @@
       <!-- As the iPhone draws it: white text on the cover's shade whatever the colour, the founder's seal above the
            logo and the name, «Editorial» under the name and «Editorial verificada» only when it is. -->
       <div id="cover" class="cover style-board publisher-cover">
-        <p id="founder" class="founder-seal" hidden aria-label="Editorial fundadora">✦ EDITORIAL FUNDADORA</p>
+        <p id="founder" class="founder-seal" hidden><span aria-hidden="true">✦ </span>EDITORIAL FUNDADORA</p>
         <div class="identity">
           <span id="logo-box" class="logo"><img id="logo" alt="" width="84" height="84" hidden><span id="logo-fallback" aria-hidden="true"></span></span>
           <div>
@@ -57,7 +57,7 @@
         <p id="description" class="about"></p>
         <!-- Its ways to reach it, then the app and «Compartir»: the first filled in its colour, the rest with a border. -->
         <div class="cover-actions">
-          <div id="links" class="cover-links" aria-label="Contacto"></div>
+          <div id="links" class="cover-links" role="group" aria-label="Contacto"></div>
           <button id="open-in-app" class="store" type="button" data-needs-app="publisher">Ver la editorial en la app</button>
           <button id="share" class="share" type="button">Compartir</button>
           <span id="share-done" class="share-done" role="status"></span>

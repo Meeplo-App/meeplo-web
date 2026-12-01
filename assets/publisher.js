@@ -101,8 +101,11 @@
         a.href = contact.href;
         a.textContent = contact.label;
         a.addEventListener("click", counter(CONTACT_METRIC.email));
+        a.setAttribute("aria-label", contact.label + " a " + publisher.name);
       } else {
         a = shell.linkOut(contact.label, contact.href, null, counter(CONTACT_METRIC[contact.kind]));
+        // The visible text starts the name («Instagram de X»), and the link opens another tab.
+        a.setAttribute("aria-label", contact.label + " de " + publisher.name + " (se abre en otra pestaña)");
       }
       a.classList.toggle("filled", contact.filled);
       links.appendChild(a);
