@@ -174,3 +174,40 @@ test('the contrast ratio is the WCAG one', () => {
 test('white text keeps its shade and dark text has none', () => {
   assert.ok(rules.coverBackgrounds('#E3B23C', 'board', true).length > rules.coverBackgrounds('#E3B23C', 'board', false).length);
 });
+
+test('an unknown pattern name, even one of Object.prototype, is drawn as the aurora', () => {
+  for (const style of ['constructor', 'toString', '__proto__', 'hasOwnProperty']) {
+    assert.deepEqual(rules.coverBackgrounds('#E3B23C', style, true), rules.coverBackgrounds('#E3B23C', 'aurora', true), style);
+    assert.equal(rules.coverTextIsDark('#E3B23C', style), true, style);
+  }
+});
+
+test('a cover takes dark text only with no photo', () => {
+  assert.equal(rules.coverIsDark(false, '#E3B23C', 'board'), true);
+  assert.equal(rules.coverIsDark(true, '#E3B23C', 'board'), false);
+  assert.equal(rules.coverIsDark(false, '#4A44C6', 'board'), false);
+  assert.equal(rules.coverIsDark(false, '#E3B23C', 'night'), false);
+});
+
+test('the pattern alphas in COVER_LAYERS are the ones store.css draws', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../assets/store.css', import.meta.url), 'utf8');
+  const alphas = (rule, color) => {
+    const body = css.split('\n').find((line) => line.startsWith(rule + ' {')) || assert.fail(rule);
+    const found = [...body.replace(/var\(--shade, #[0-9a-f]{8}\)/g, '').matchAll(new RegExp('#' + color + '([0-9a-f]{2})', 'gi'))];
+    return found.map((m) => parseInt(m[1], 16) / 255).sort((a, b) => a - b);
+  };
+  const layers = (style, color) => rules.coverLayers[style].flat().filter((l) => l[0] === color).map((l) => l[1]).sort((a, b) => a - b);
+  const close = (actual, expected, what) => {
+    assert.equal(actual.length, expected.length, what);
+    actual.forEach((a, i) => assert.ok(Math.abs(a - expected[i]) < 0.006, `${what}: ${a} vs ${expected[i]}`));
+  };
+  close(alphas('.cover::before', 'ffffff').slice(0, 1), layers('aurora', 'white'), 'aurora');
+  close(alphas('.cover.style-lights::before', 'ffffff'), layers('lights', 'white'), 'lights');
+  close(alphas('.cover.style-board::before', 'ffffff'), layers('board', 'white'), 'board');
+  // The night sky: its black, from the top-left to the bottom-right (its stars are left out of the model).
+  close(alphas('.cover.style-night::before', '000000'), layers('night', 'black'), 'night');
+  // The shade the pattern ends in, which dark text drops.
+  const shade = css.match(/var\(--shade, #000000([0-9a-f]{2})\)/);
+  assert.ok(Math.abs(parseInt(shade[1], 16) / 255 - rules.coverShade) < 0.006);
+});

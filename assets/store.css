@@ -10,11 +10,12 @@
 .cover.style-lights::before { background: radial-gradient(40% 50% at 15% 20%, #ffffff40, transparent), radial-gradient(35% 45% at 85% 80%, #ffffff30, transparent), linear-gradient(160deg, transparent 30%, var(--shade, #00000055)); }
 .cover.with-photo { background: var(--brand) var(--cover-photo) center var(--cover-focus, 50%) / cover no-repeat; }
 .cover.with-photo::before { background: linear-gradient(180deg, #00000022, #000000aa); }
-/* No photo and a light colour: dark text, as the iPhone's CoverTextRule says (assets/listing-rules.js), without the shade
-   that only keeps white text readable. */
+/* No photo and a light colour: dark text, as the iPhone's CoverTextRule says
+   (assets/listing-rules.js), without the shade that only keeps white text readable. Its focus rings are black, filled buttons' included. */
 .cover.dark-text { --shade: transparent; color: #000; }
 .cover.dark-text .verified .seal { color: #000; }
 .cover.dark-text .about { opacity: 1; }
+.cover.dark-text :is(a, button):focus-visible { outline-color: #000; }
 .pro-seal { justify-self: start; margin: 0; padding: 6px 12px; border-radius: 999px; background: #00000073; color: #f1c24b; font-size: 11px; font-weight: 750; letter-spacing: 1.2px; }
 .identity { display: flex; align-items: center; gap: 16px; }
 .logo { width: 84px; height: 84px; border-radius: 24px; background: #fff; flex-shrink: 0; display: grid; place-items: center; overflow: hidden; color: var(--brand); font-size: 36px; font-weight: 800; }

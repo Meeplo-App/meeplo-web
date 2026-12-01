@@ -225,8 +225,8 @@
     return typeof color === "string" && /^#[0-9a-fA-F]{6}$/.test(color) ? color.toUpperCase() : PUBLISHER_PURPLE;
   }
 
-  // Dark text over a light colour, as the apps do: relative luminance (WCAG) above 0.179. The publisher's filled button
-  // follows it; the cover's own text follows listing-rules.js's coverTextIsDark.
+  // Dark text over a light colour, as the apps do: relative luminance (WCAG) above 0.179. The
+  // publisher's filled button follows it; the cover's own text follows listing-rules.js's coverTextIsDark.
   function brandTextIsDark(hex) {
     if (typeof hex !== "string" || !/^#[0-9a-fA-F]{6}$/.test(hex)) return false;
     var channels = [1, 3, 5].map(function (i) {

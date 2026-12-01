@@ -179,29 +179,34 @@
     badge: { meeplo_team: "Equipo Meeplo", founder_seller: "Sello fundador", verified_store: "Tienda verificada" },
   };
 
-  // ---- Text on a cover with no photo --------------------------------------------------------------------------
-  // The iPhone's CoverTextRule over the layers this site draws (store.css, `.cover::before`). Over a photo the text is
-  // always white. Over the brand colour and its pattern it is dark only when the colour asks for dark text (relative
-  // luminance above 0.179), the pattern is not the night sky, and dark wins at its worst place; the night sky always
-  // takes white. A cover with dark text also leaves out the shade the white text has (the black the pattern ends in).
+  // ---- Text on a cover with no photo ----------------------------------------------------------
+  // The iPhone's CoverTextRule over the layers this site draws (store.css, `.cover::before`).
+  // Over a photo the text is always white. Over the brand colour and its pattern it is dark only
+  // when the colour asks for dark text (relative luminance above 0.179), the pattern is not the
+  // night sky, and dark wins at its worst place; the night sky always takes white. A cover with
+  // dark text also leaves out the shade the white text has (the black the pattern ends in).
 
-  // What each pattern lays over the colour at its darkest and lightest places under the text, as [colour, opacity]:
-  // the corner glows, the board's stripes, the night sky's black. The night's stars are 2 px and left out. An unknown
-  // pattern is drawn as the aurora, as the page does.
+  // What each pattern lays over the colour at its darkest and lightest places under the text, as
+  // [colour, opacity]: the corner glows, the board's stripes, the night sky's black. The night's
+  // stars are 2 px and left out. An unknown pattern is drawn as the aurora, as the page does.
+  // tests/listing-rules.test.mjs reads these alphas against store.css, so they cannot drift.
   var COVER_LAYERS = {
     aurora: [[], [["white", 0.2]]],
     lights: [[], [["white", 0.25]], [["white", 0.19]]],
     board: [[], [["white", 0.07]]],
     night: [[["black", 0.2]], [["black", 0.533]]],
   };
-  // The black the pattern's gradient ends in (#00000055), which only white text keeps; the publisher's cover adds its own.
+  // The black the pattern's gradient ends in (#00000055), which only white text keeps; the
+  // publisher's cover adds its own (it never changes white's worst place, the unshaded one).
   var COVER_SHADE = 0.333;
 
   function coverChannels(hex) {
     return [1, 3, 5].map(function (i) { return parseInt(hex.slice(i, i + 2), 16) / 255; });
   }
   function coverLuminance(channels) {
-    var linear = channels.map(function (c) { return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
+    var linear = channels.map(function (c) {
+      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    });
     return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
   }
   function coverIsColor(hex) { return typeof hex === "string" && /^#[0-9a-fA-F]{6}$/.test(hex); }
@@ -211,11 +216,17 @@
     return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
   }
 
-  // The luminances of `hex` under `style`'s pattern where the text can sit, blended as the screen does (in sRGB);
+  // The luminances of `hex` under `style`'s pattern where the text can sit, blended as the screen
+  // does (in sRGB);
   // `shaded` adds the shade over each, as white text has it.
   function coverBackgrounds(hex, style, shaded) {
-    var places = COVER_LAYERS[style] || COVER_LAYERS.aurora;
-    if (shaded) places = places.reduce(function (all, layers) { return all.concat([layers, layers.concat([["black", COVER_SHADE]])]); }, []);
+    var known = Object.prototype.hasOwnProperty.call(COVER_LAYERS, style);
+    var places = known ? COVER_LAYERS[style] : COVER_LAYERS.aurora;
+    if (shaded) {
+      places = places.reduce(function (all, layers) {
+        return all.concat([layers, layers.concat([["black", COVER_SHADE]])]);
+      }, []);
+    }
     return places.map(function (layers) {
       var channels = coverChannels(hex);
       layers.forEach(function (layer) {
@@ -228,13 +239,22 @@
 
   // The lowest contrast of a grey text of luminance `text` (0 black, 1 white) over the luminances.
   function coverWorstContrast(text, backgrounds) {
-    return Math.min.apply(null, backgrounds.map(function (background) { return coverContrast(text, background); }));
+    return Math.min.apply(null, backgrounds.map(function (background) {
+      return coverContrast(text, background);
+    }));
+  }
+
+  // Whether the cover takes dark text: never over a photo (white, on its shade), else `coverTextIsDark`.
+  function coverIsDark(hasPhoto, hex, style) {
+    return !hasPhoto && coverTextIsDark(hex, style);
   }
 
   // Whether dark text reads better than white on `hex` under `style`'s pattern, with no photo.
   function coverTextIsDark(hex, style) {
     if (!coverIsColor(hex) || style === "night" || coverLuminance(coverChannels(hex)) <= 0.179) return false;
-    return coverWorstContrast(0, coverBackgrounds(hex, style, false)) > coverWorstContrast(1, coverBackgrounds(hex, style, true));
+    var dark = coverWorstContrast(0, coverBackgrounds(hex, style, false));
+    var white = coverWorstContrast(1, coverBackgrounds(hex, style, true));
+    return dark > white;
   }
 
   return {
@@ -254,6 +274,9 @@
     searchDescription: searchDescription,
     structuredData: structuredData,
     labels: labels,
+    coverLayers: COVER_LAYERS,
+    coverShade: COVER_SHADE,
+    coverIsDark: coverIsDark,
     coverTextIsDark: coverTextIsDark,
     coverBackgrounds: coverBackgrounds,
     coverWorstContrast: coverWorstContrast,

@@ -69,8 +69,8 @@
   }
 
   // The cover as the apps' store page draws it: the brand colour (purple when missing), the photo when there is one
-  // (else the pattern); white text on its shade, or dark text with no shade over a light colour with no photo; the filled
-  // button's text follows the colour.
+  // (else the pattern); white text on its shade, or dark text with no shade over a light colour with no photo;
+  // the filled button's text follows the colour.
   function fillCover(publisher) {
     var cover = $("cover");
     var color = rules.publisherBrandColor(publisher);
@@ -78,8 +78,8 @@
     cover.style.setProperty("--on-brand", rules.brandTextIsDark(color) ? "#1b1830" : "#fff");
     var path = rules.publisherCoverPath(publisher);
     cover.classList.toggle("with-photo", !!path);
-    // Its pattern is the board's; no photo and a light colour: dark text, as the iPhone does (coverTextIsDark).
-    cover.classList.toggle("dark-text", !path && listing.coverTextIsDark(color, "board"));
+    // Its pattern is the board's; no photo and a light colour: dark text, as the iPhone does.
+    cover.classList.toggle("dark-text", listing.coverIsDark(!!path, color, "board"));
     if (path) {
       cover.style.setProperty("--cover-photo", 'url("' + rules.publisherPhotoURL(shell.backend.url, path) + '")');
       cover.style.setProperty("--cover-focus", Math.round(rules.publisherCoverFocus(publisher) * 100) + "%");
