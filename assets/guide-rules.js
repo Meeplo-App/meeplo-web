@@ -225,7 +225,8 @@
     return typeof color === "string" && /^#[0-9a-fA-F]{6}$/.test(color) ? color.toUpperCase() : PUBLISHER_PURPLE;
   }
 
-  // Dark text over a light colour, as the apps do: relative luminance (WCAG) above 0.179.
+  // Dark text over a light colour, as the apps do: relative luminance (WCAG) above 0.179. On the publisher's page only the
+  // button filled in the brand colour follows it: the cover's own text is always white, on its shade.
   function brandTextIsDark(hex) {
     if (typeof hex !== "string" || !/^#[0-9a-fA-F]{6}$/.test(hex)) return false;
     var channels = [1, 3, 5].map(function (i) {
@@ -267,6 +268,19 @@
     var email = typeof publisher.contact_email === "string" ? publisher.contact_email.trim() : "";
     if (/^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(email)) contacts.push({ kind: "email", label: "Correo", href: "mailto:" + email });
     return contacts;
+  }
+
+  // The buttons over the publisher's cover, in order: its ways to reach it, then «Ver la editorial en la app» and
+  // «Compartir». The first is filled in the brand colour and the rest have a border, as the apps draw a cover's buttons.
+  function publisherCoverButtons(publisher) {
+    return publisherContacts(publisher || {})
+      .concat([{ kind: "app", label: "Ver la editorial en la app" }, { kind: "share", label: "Compartir" }])
+      .map(function (button, index) {
+        var copy = {};
+        Object.keys(button).forEach(function (key) { copy[key] = button[key]; });
+        copy.filled = index === 0;
+        return copy;
+      });
   }
 
   // ---- Search engines and previews --------------------------------------------------------------------------------
@@ -333,6 +347,7 @@
     publisherCoverFocus: publisherCoverFocus,
     publisherSections: publisherSections,
     publisherContacts: publisherContacts,
+    publisherCoverButtons: publisherCoverButtons,
     instagramURL: instagramURL,
     appSchemeURL: appSchemeURL,
     androidIntentURL: androidIntentURL,

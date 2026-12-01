@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 const rules = require('../assets/guide-rules.js');
 const listingRules = require('../assets/listing-rules.js');
@@ -240,4 +241,28 @@ test('a malicious cover path or e-mail is dropped, never reaching a CSS url() or
     assert.deepEqual(rules.publisherContacts({ contact_email: bad }), [], JSON.stringify(bad));
   }
   assert.equal(rules.publisherContacts({ contact_email: ' hola@ex.com ' })[0].href, 'mailto:hola@ex.com');
+});
+
+test('the cover\'s buttons: its contacts, then the app and «Compartir»; only the first filled', () => {
+  const all = rules.publisherCoverButtons({ instagram: 'editorialx', website: 'https://ex.com', contact_email: 'hola@ex.com' });
+  assert.deepEqual(all.map((b) => b.kind), ['instagram', 'site', 'email', 'app', 'share']);
+  assert.deepEqual(all.map((b) => b.filled), [true, false, false, false, false]);
+  const none = rules.publisherCoverButtons({});
+  assert.deepEqual(none.map((b) => [b.kind, b.filled]), [['app', true], ['share', false]]);
+  assert.deepEqual(rules.publisherCoverButtons(null).map((b) => b.kind), ['app', 'share']);
+});
+
+test('/e/ reads as the iPhone: founder seal above the name, «Editorial» under it, white text, no empty-state text', () => {
+  const html = readFileSync(new URL('../e/index.html', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../assets/guide.css', import.meta.url), 'utf8');
+  const script = readFileSync(new URL('../assets/publisher.js', import.meta.url), 'utf8');
+  assert.ok(html.indexOf('id="founder"') < html.indexOf('id="name"'), 'the founder seal comes before the name');
+  assert.match(html, /✦ EDITORIAL FUNDADORA/);
+  assert.ok(html.indexOf('class="kind">Editorial<') > html.indexOf('id="name"'), '«Editorial» under the name');
+  assert.ok(html.indexOf('class="kind">Editorial<') < html.indexOf('id="verified"'), 'and «Editorial verificada» after it');
+  assert.doesNotMatch(html, /Pronto verás aquí sus juegos/);
+  assert.doesNotMatch(script, /guides-empty/);
+  assert.doesNotMatch(css, /\.cover\.light/, 'no dark text over light colours');
+  assert.doesNotMatch(script, /classList\.toggle\("light"/);
+  assert.ok(html.indexOf('id="links"') < html.indexOf('id="open-in-app"'), 'its contacts come first');
 });

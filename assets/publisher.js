@@ -1,7 +1,10 @@
 // The public publisher page (/e/?s=<slug>, Meeplo-iOS P164): reads one public publisher through
-// browse_publisher_page and renders it read-only, as design §6 draws it: logo, name, «Editorial verificada»,
-// «Editorial fundadora», description and its Instagram, site and e-mail buttons over a cover in its brand colour (its
-// photo when it has one), city, then its guides in «En preventa», «Próximamente» and «Sus juegos». No chat and no reviews (decided).
+// browse_publisher_page and renders it read-only, as the iPhone draws it (design §5.1, «como la tienda»): over a cover
+// in its brand colour (its photo when it has one), in white on the cover's shade, «✦ EDITORIAL FUNDADORA» above the
+// logo and the name, «Editorial» under the name, «Editorial verificada» only when it is, the description and its
+// Instagram, site and e-mail buttons (the first filled in its colour, the rest with a border); then its city and its
+// guides in «En preventa», «Próximamente» and «Sus juegos», with no section and no text when it has none. No chat and no
+// reviews (decided).
 //
 // It counts with log_publisher_stat (platform web, contract §4b): one view per publisher and browser session, the
 // share button, and the taps on its site, Instagram and e-mail, each with the visit's source (`?o=`; `ficha` from a
@@ -66,11 +69,12 @@
   }
 
   // The cover as the apps' store page draws it: the brand colour (purple when missing), the photo when there is one
-  // (else the pattern), and dark text when the colour is light. Over a photo the text stays white, on the scrim.
+  // (else the pattern), always white text on its shade; only the filled button's text turns dark on a light colour.
   function fillCover(publisher) {
     var cover = $("cover");
     var color = rules.publisherBrandColor(publisher);
     cover.style.setProperty("--brand", color);
+    cover.style.setProperty("--on-brand", rules.brandTextIsDark(color) ? "#1b1830" : "#fff");
     var path = rules.publisherCoverPath(publisher);
     cover.classList.toggle("with-photo", !!path);
     if (path) {
@@ -80,15 +84,17 @@
       cover.style.removeProperty("--cover-photo");
       cover.style.removeProperty("--cover-focus");
     }
-    cover.classList.toggle("light", !path && rules.brandTextIsDark(color));
   }
 
-  // Instagram, Sitio web and Correo over the cover, only those present.
+  // Instagram, Sitio web and Correo over the cover, only those present, then the app and «Compartir»: the first filled.
   var CONTACT_METRIC = { instagram: "instagram_tap", site: "site_tap", email: "email_tap" };
   function fillContacts(publisher) {
     var links = $("links");
     links.textContent = "";
-    rules.publisherContacts(publisher).forEach(function (contact) {
+    var buttons = rules.publisherCoverButtons(publisher);
+    $("open-in-app").classList.toggle("filled", buttons[0].kind === "app");
+    buttons.forEach(function (contact) {
+      if (contact.kind === "app" || contact.kind === "share") return;
       var a;
       if (contact.kind === "email") {
         a = document.createElement("a");
@@ -98,9 +104,9 @@
       } else {
         a = shell.linkOut(contact.label, contact.href, null, counter(CONTACT_METRIC[contact.kind]));
       }
+      a.classList.toggle("filled", contact.filled);
       links.appendChild(a);
     });
-    links.hidden = !links.children.length;
   }
 
   // «Sus juegos»: each card with its official photo and credit (else a listing's photo, else its colour), its name,
@@ -121,7 +127,6 @@
       holder.appendChild(block);
       fillCards(list, section.guides);
     });
-    $("guides-empty").hidden = holder.children.length > 0;
   }
 
   function fillCards(list, guides) {
