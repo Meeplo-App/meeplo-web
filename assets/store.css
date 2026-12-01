@@ -4,12 +4,17 @@
 
 /* The cover: the store's colour (Meeplo's purple unless it is Pro), a Pro store's photo under a dark veil */
 .cover { --brand: #4a44c6; position: relative; isolation: isolate; overflow: hidden; color: #fff; border-radius: 28px; padding: 28px; display: grid; gap: 14px; background: var(--brand); }
-.cover::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(120% 90% at 100% 0%, #ffffff33, transparent 60%), linear-gradient(160deg, transparent 30%, #00000055); }
+.cover::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(120% 90% at 100% 0%, #ffffff33, transparent 60%), linear-gradient(160deg, transparent 30%, var(--shade, #00000055)); }
 .cover.style-night::before { background: radial-gradient(2px 2px at 20% 30%, #ffffffaa, transparent), radial-gradient(2px 2px at 70% 20%, #ffffff88, transparent), radial-gradient(1.5px 1.5px at 85% 65%, #ffffff99, transparent), linear-gradient(160deg, #00000033, #00000088); }
-.cover.style-board::before { background: repeating-linear-gradient(45deg, #ffffff12 0 18px, transparent 18px 36px), linear-gradient(160deg, transparent 30%, #00000055); }
-.cover.style-lights::before { background: radial-gradient(40% 50% at 15% 20%, #ffffff40, transparent), radial-gradient(35% 45% at 85% 80%, #ffffff30, transparent), linear-gradient(160deg, transparent 30%, #00000055); }
+.cover.style-board::before { background: repeating-linear-gradient(45deg, #ffffff12 0 18px, transparent 18px 36px), linear-gradient(160deg, transparent 30%, var(--shade, #00000055)); }
+.cover.style-lights::before { background: radial-gradient(40% 50% at 15% 20%, #ffffff40, transparent), radial-gradient(35% 45% at 85% 80%, #ffffff30, transparent), linear-gradient(160deg, transparent 30%, var(--shade, #00000055)); }
 .cover.with-photo { background: var(--brand) var(--cover-photo) center var(--cover-focus, 50%) / cover no-repeat; }
 .cover.with-photo::before { background: linear-gradient(180deg, #00000022, #000000aa); }
+/* No photo and a light colour: dark text, as the iPhone's CoverTextRule says (assets/listing-rules.js), without the shade
+   that only keeps white text readable. */
+.cover.dark-text { --shade: transparent; color: #000; }
+.cover.dark-text .verified .seal { color: #000; }
+.cover.dark-text .about { opacity: 1; }
 .pro-seal { justify-self: start; margin: 0; padding: 6px 12px; border-radius: 999px; background: #00000073; color: #f1c24b; font-size: 11px; font-weight: 750; letter-spacing: 1.2px; }
 .identity { display: flex; align-items: center; gap: 16px; }
 .logo { width: 84px; height: 84px; border-radius: 24px; background: #fff; flex-shrink: 0; display: grid; place-items: center; overflow: hidden; color: var(--brand); font-size: 36px; font-weight: 800; }

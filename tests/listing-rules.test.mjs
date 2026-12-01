@@ -127,3 +127,50 @@ test('listingFacts leaves out what a listing does not have', () => {
   assert.deepEqual(facts.map((f) => f.label), ['Estado', 'Detalles de la caja', 'Categoría', 'Publicado']);
   assert.equal(facts[0].value, 'Sellado, caja con detalles');
 });
+
+// ---- Text on a cover with no photo (as the iPhone's CoverTextRule, over the layers the web draws) ----------------
+
+const LIGHT_COLORS = ['#F5D547', '#E3B23C'];
+const DARK_PRESETS = ['#4A44C6', '#2A6B4F', '#B0522F', '#C0403B', '#1F6FB2', '#7A3FA0', '#3A3A3C'];
+const STYLES = ['aurora', 'lights', 'board', 'night'];
+
+test('every dark preset keeps white text in every pattern', () => {
+  for (const hex of DARK_PRESETS) for (const style of STYLES) {
+    assert.equal(rules.coverTextIsDark(hex, style), false, `${hex} ${style}`);
+  }
+});
+
+test('the night sky keeps white text even on a light colour', () => {
+  for (const hex of LIGHT_COLORS) assert.equal(rules.coverTextIsDark(hex, 'night'), false, hex);
+});
+
+test('a light colour takes dark text in aurora, lights and board, readable at its worst place', () => {
+  for (const hex of LIGHT_COLORS) for (const style of ['aurora', 'lights', 'board']) {
+    assert.equal(rules.coverTextIsDark(hex, style), true, `${hex} ${style}`);
+    const worst = rules.coverWorstContrast(0, rules.coverBackgrounds(hex, style, false));
+    assert.ok(worst >= 4.5, `${hex} ${style} ${worst}`);
+  }
+});
+
+test('an unknown or missing pattern is the aurora, as the page draws it', () => {
+  assert.equal(rules.coverTextIsDark('#E3B23C', undefined), true);
+  assert.equal(rules.coverTextIsDark('#E3B23C', 'plaid'), true);
+});
+
+test('a malformed colour is not light', () => {
+  for (const bad of [undefined, null, '', 'gold', '#FFF', '#GGGGGG']) assert.equal(rules.coverTextIsDark(bad, 'board'), false, String(bad));
+});
+
+test('a middle colour that asks for white keeps it, and a colour pale enough to need dark does not lose it', () => {
+  assert.equal(rules.coverTextIsDark('#C0403B', 'board'), false);
+  assert.equal(rules.coverTextIsDark('#FFFFFF', 'aurora'), true);
+});
+
+test('the contrast ratio is the WCAG one', () => {
+  assert.equal(rules.coverContrast(1, 0), 21);
+  assert.equal(rules.coverContrast(0.5, 0.5), 1);
+});
+
+test('white text keeps its shade and dark text has none', () => {
+  assert.ok(rules.coverBackgrounds('#E3B23C', 'board', true).length > rules.coverBackgrounds('#E3B23C', 'board', false).length);
+});

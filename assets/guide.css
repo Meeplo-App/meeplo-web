@@ -84,8 +84,8 @@
 .guide-card .line.strong { color: var(--ink); font-weight: 650; }
 .guide-card .hook-line { font-size: 15px; line-height: 1.45; }
 
-/* The publisher's cover, on store.css's, as the iPhone draws it: white text on any colour, kept readable by the shade
-   at the cover's bottom (the apps' black at 35 %) and a soft shadow; the first button filled in the brand colour, the
+/* The publisher's cover, on store.css's, as the iPhone draws it: white text over a photo or a colour that needs it, kept
+   readable by the shade at the cover's bottom (the apps' black at 35 %) and a soft shadow; the first button filled in the brand colour, the
    rest with a white border. */
 .publisher-cover { --on-brand: #fff; text-shadow: 0 1px 3px #00000059; }
 .publisher-cover::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, transparent 45%, #00000059); }
@@ -100,6 +100,13 @@
 .publisher-cover .cover-actions :is(a, button).filled:hover { filter: brightness(1.08); }
 .publisher-cover .cover-actions a:focus-visible, .publisher-cover .cover-actions button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .publisher-cover .share-done { align-self: center; color: #fff; font-size: 14px; }
+/* A light colour with no photo: dark text and borders, no shadow and no shade (listing-rules.js, coverTextIsDark). */
+.publisher-cover.dark-text { text-shadow: none; }
+.publisher-cover.dark-text::after { display: none; }
+.publisher-cover.dark-text .cover-actions a:not(.filled), .publisher-cover.dark-text .cover-actions button.store:not(.filled), .publisher-cover.dark-text .cover-actions button.share:not(.filled) { border-color: #000000cc; color: #000; }
+.publisher-cover.dark-text .cover-actions a:not(.filled):hover, .publisher-cover.dark-text .cover-actions button.store:not(.filled):hover, .publisher-cover.dark-text .cover-actions button.share:not(.filled):hover { background: #00000014; }
+.publisher-cover.dark-text .cover-actions a:not(.filled):focus-visible, .publisher-cover.dark-text .cover-actions button:focus-visible { outline-color: #000; }
+.publisher-cover.dark-text .share-done { color: #000; }
 
 @media (max-width: 760px) {
   .guide-hero { padding: 22px 18px; border-radius: 24px; }

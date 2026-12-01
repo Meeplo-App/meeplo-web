@@ -114,6 +114,8 @@
       cover.style.setProperty("--cover-focus", Math.round((store.cover_photo_focus == null ? 0.5 : store.cover_photo_focus) * 100) + "%");
     }
     cover.classList.add("style-" + (store.cover_style || "aurora"));
+    // No photo and a light colour: dark text, as the iPhone does (listing.coverTextIsDark); white over a photo.
+    cover.classList.toggle("dark-text", !store.cover_photo_path && listing.coverTextIsDark(rules.brandColor(store), store.cover_style));
     $("pro-seal").hidden = !store.is_pro;
     $("verified").hidden = !!store.is_pro;
     $("verified-label").textContent = rules.verifiedLabel(store);
