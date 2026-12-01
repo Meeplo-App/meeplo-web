@@ -229,3 +229,15 @@ test('contact buttons: Instagram, Sitio web, Correo, only those present', () => 
   assert.deepEqual(rules.publisherContacts({ website: 'http://ex.com', contact_email: ' ' }), []);
   assert.deepEqual(rules.publisherContacts({}), []);
 });
+
+test('a malicious cover path or e-mail is dropped, never reaching a CSS url() or a mailto', () => {
+  for (const bad of ['a")b.jpg', 'a)b.jpg', 'a\\b.jpg', 'a\nb.jpg', '../x.jpg', 'p/../x.jpg', 'a b.jpg', "a'b.jpg"]) {
+    assert.equal(rules.publisherCoverPath({ cover_photo_path: bad }), null, JSON.stringify(bad));
+  }
+  assert.equal(rules.publisherCoverPath({ cover_photo_path: 'p/a-b_c.1.jpg' }), 'p/a-b_c.1.jpg');
+  assert.equal(rules.publisherPhotoURL(API, 'p/a b.jpg'), `${API}/storage/v1/object/public/publisher-photos/p/a%20b.jpg`);
+  for (const bad of ['a@b.com?bcc=x@y.com', 'a@b.com&body=hi', 'a b@c.com', 'a@b.com\nBcc: x@y.com', 'a@b', 'a@b.com#x', '@b.com']) {
+    assert.deepEqual(rules.publisherContacts({ contact_email: bad }), [], JSON.stringify(bad));
+  }
+  assert.equal(rules.publisherContacts({ contact_email: ' hola@ex.com ' })[0].href, 'mailto:hola@ex.com');
+});

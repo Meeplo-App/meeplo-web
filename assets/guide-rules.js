@@ -77,7 +77,8 @@
   function searchPath(name) { return "/buscar/?q=" + encodeURIComponent(name); }
 
   function publicURL(apiURL, bucket, path) {
-    return apiURL.replace(/\/$/, "") + "/storage/v1/object/public/" + bucket + "/" + path;
+    return apiURL.replace(/\/$/, "") + "/storage/v1/object/public/" + bucket + "/" +
+      String(path).split("/").map(encodeURIComponent).join("/");
   }
   // Logos and official photos.
   function publisherPhotoURL(apiURL, path) { return publicURL(apiURL, "publisher-photos", path); }
@@ -236,7 +237,9 @@
 
   // The cover photo's path in publisher-photos, or null; its focus 0…1 (the middle when missing).
   function publisherCoverPath(publisher) {
-    return publisher && typeof publisher.cover_photo_path === "string" && publisher.cover_photo_path ? publisher.cover_photo_path : null;
+    var path = publisher && publisher.cover_photo_path;
+    // Only plain bucket paths: it ends up inside a CSS url(), so no quotes, parentheses, backslashes or `..`.
+    return typeof path === "string" && /^[A-Za-z0-9._\/-]+$/.test(path) && path.indexOf("..") < 0 ? path : null;
   }
   function publisherCoverFocus(publisher) {
     var focus = publisher && publisher.cover_photo_focus;
@@ -262,7 +265,7 @@
     var website = safeURL(publisher.website);
     if (website) contacts.push({ kind: "site", label: "Sitio web", href: website });
     var email = typeof publisher.contact_email === "string" ? publisher.contact_email.trim() : "";
-    if (email) contacts.push({ kind: "email", label: "Correo", href: "mailto:" + email });
+    if (/^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(email)) contacts.push({ kind: "email", label: "Correo", href: "mailto:" + email });
     return contacts;
   }
 
