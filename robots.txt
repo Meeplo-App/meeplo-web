@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /campanas/
 
 Sitemap: https://szulqqeyuxjqpynvggvy.supabase.co/functions/v1/sitemap/sitemap.txt
