@@ -159,7 +159,7 @@ export function Manual() {
             <div class="spot" style={halo} />
             <div class="mp jumpA">
               <div class="bob">
-                <Meeple fill={c.hex} ink={c.ink} mood="joy" blink />
+                <Meeple fill={c.hex} ink={c.ink} mood="joy" blink id={c.id} />
               </div>
             </div>
             <div class="shadow" />
