@@ -1,8 +1,9 @@
-// «Descubre qué meeple eres»: tres preguntas, cuatro respuestas cada una, catorce resultados
-// (los mismos colores de las piezas). Los puntos de cada respuesta dicen con qué colores encaja;
-// `node scripts/tabla.mjs` reparte con ellos las 64 combinaciones en RESULT_TABLE, 4 o 5 por color,
-// cada una al color más afín posible. Si cambias preguntas o puntos, regenera la tabla
-// (`node scripts/tabla.mjs --imprime`) y pégala abajo.
+// «Descubre qué meeple eres»: seis preguntas, cuatro respuestas cada una, catorce resultados
+// (los mismos colores de las piezas). La sexta es la de «ya tengo tu color, solo quiero confirmar algo».
+// Los puntos de cada respuesta dicen con qué colores encaja; te toca el color con más puntos más su
+// ajuste en BIAS. BIAS lo calcula `node scripts/tabla.mjs` para que las 4096 combinaciones se repartan
+// parejo entre los 14 colores. Si cambias preguntas o puntos, corre `node scripts/tabla.mjs --imprime`
+// y pega el BIAS nuevo abajo.
 
 export interface QuizOption {
   text: string;
@@ -12,6 +13,7 @@ export interface QuizOption {
 
 export interface QuizQuestion {
   q: string;
+  lead?: string; // texto antes de la pregunta (la última: «ya tengo tu color…»)
   options: QuizOption[];
 }
 
@@ -46,6 +48,34 @@ export const QUESTIONS: QuizQuestion[] = [
       { emoji: '🍿', text: 'Las botanas', points: { mantequilla: 4, celeste: 1, blanco: 1, rosa: 1 } },
       { emoji: '🎉', text: 'El relajo y las risas', points: { fucsia: 3, rosa: 2, naranja: 1, amarillo: 1, morado: 1 } },
       { emoji: '📦', text: 'Un juego nuevo', points: { cafe: 4, gris: 2, naranja: 1, morado: 1 } },
+    ],
+  },
+  {
+    q: '¿Cómo es tu turno?',
+    options: [
+      { emoji: '⏳', text: 'Me tardo… estoy pensando', points: { azul: 4, gris: 1, cafe: 1 } },
+      { emoji: '⚡', text: 'Rapidísimo, ya quiero que me toque otra vez', points: { naranja: 3, amarillo: 2, rojo: 1 } },
+      { emoji: '📱', text: '¿Ya me toca? Estaba en el cel', points: { celeste: 4, blanco: 1, mantequilla: 1 } },
+      { emoji: '📣', text: 'Lo narro como partido de futbol', points: { fucsia: 4, rojo: 1, verde: 1 } },
+    ],
+  },
+  {
+    q: '¿Qué haces si alguien va ganando?',
+    options: [
+      { emoji: '🤝', text: 'Hago alianza con él… y luego lo traiciono', points: { negro: 4, morado: 1 } },
+      { emoji: '🎯', text: 'Organizo a todos para detenerlo', points: { rojo: 2, azul: 2, gris: 1, morado: 1 } },
+      { emoji: '😇', text: 'Lo dejo ganar, se lo merece', points: { rosa: 4, mantequilla: 1, blanco: 1, celeste: 1 } },
+      { emoji: '🍀', text: 'Confío en que la suerte me salve', points: { amarillo: 4, verde: 1, naranja: 1 } },
+    ],
+  },
+  {
+    lead: 'Ya tengo tu color… solo quiero confirmar algo.',
+    q: '¿Qué dicen tus amigos de ti?',
+    options: [
+      { emoji: '😤', text: '«Siempre quieres ganar… y si no, te enojas»', points: { rojo: 3, verde: 3 } },
+      { emoji: '😈', text: '«No hay que creerte nada»', points: { negro: 3, morado: 3, amarillo: 1 } },
+      { emoji: '🧠', text: '«Te sabes todo y tienes todos los juegos»', points: { cafe: 3, gris: 2, azul: 2 } },
+      { emoji: '🥳', text: '«Contigo nunca hay aburrimiento»', points: { fucsia: 2, naranja: 2, mantequilla: 2, rosa: 1, celeste: 1, blanco: 1 } },
     ],
   },
 ];
@@ -152,28 +182,43 @@ export const RESULTS: Record<string, QuizResult> = {
   },
 };
 
-// Combinación → meeple. Índice = r1 * 16 + r2 * 4 + r3 (respuestas 0–3). Generada por tabla.mjs.
-export const RESULT_TABLE: string[] = [
-  'rojo', 'azul', 'fucsia', 'cafe',
-  'rojo', 'naranja', 'naranja', 'naranja',
-  'rojo', 'mantequilla', 'morado', 'morado',
-  'rojo', 'blanco', 'rosa', 'naranja',
-  'azul', 'mantequilla', 'rosa', 'gris',
-  'celeste', 'mantequilla', 'rosa', 'cafe',
-  'negro', 'mantequilla', 'rosa', 'morado',
-  'celeste', 'celeste', 'rosa', 'celeste',
-  'azul', 'gris', 'gris', 'gris',
-  'verde', 'mantequilla', 'fucsia', 'cafe',
-  'negro', 'negro', 'fucsia', 'negro',
-  'verde', 'verde', 'fucsia', 'cafe',
-  'azul', 'gris', 'amarillo', 'cafe',
-  'amarillo', 'amarillo', 'amarillo', 'amarillo',
-  'negro', 'verde', 'morado', 'morado',
-  'blanco', 'blanco', 'blanco', 'blanco',
-];
+// Ajuste por color para que todos salgan parecido (las respuestas siguen mandando). Lo calcula tabla.mjs.
+export const BIAS: Record<string, number> = {
+  rojo: -1.65,
+  naranja: -0.25,
+  amarillo: -0.85,
+  verde: -0.57,
+  azul: -1.18,
+  morado: 0.3,
+  rosa: -0.25,
+  blanco: 2.05,
+  gris: 0.87,
+  negro: -1.83,
+  cafe: 0.6,
+  celeste: -0.15,
+  fucsia: -1.1,
+  mantequilla: 0.64,
+};
 
-// El meeple que te toca según tus tres respuestas (índices 0–3).
+// Peso de cada pregunta. La última («solo quiero confirmar algo») pesa más; las demás llevan pesos
+// apenas distintos para que casi no haya empates exactos y el ajuste pueda repartir parejo.
+export const WEIGHTS = [1, 1.03, 1.06, 1.09, 1.12, 1.5];
+
+// Puntos de un color con unas respuestas (índices 0–3), sin el ajuste.
+export function scoreFor(answers: number[], color: string): number {
+  return answers.reduce((sum, ai, qi) => sum + (WEIGHTS[qi] || 1) * ((QUESTIONS[qi] && QUESTIONS[qi].options[ai] && QUESTIONS[qi].options[ai].points[color]) || 0), 0);
+}
+
+// El meeple que te toca: el de más puntos más su ajuste; si empatan, el primero de RESULT_ORDER.
 export function resultFor(answers: number[]): string {
-  const [a, b, c] = answers;
-  return RESULT_TABLE[a * 16 + b * 4 + c] || RESULT_ORDER[0];
+  let best = RESULT_ORDER[0];
+  let top = -Infinity;
+  for (const color of RESULT_ORDER) {
+    const v = scoreFor(answers, color) + (BIAS[color] || 0);
+    if (v > top + 1e-9) {
+      top = v;
+      best = color;
+    }
+  }
+  return best;
 }

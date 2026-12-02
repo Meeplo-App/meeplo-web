@@ -41,6 +41,7 @@ a{color:#FFC62E}a:hover{color:#FFFFFF}
 .bob{animation:bob 2.8s ease-in-out infinite}
 .shake{animation:shake .26s ease-in-out infinite}
 .qmark{position:absolute;right:-18px;top:-8px;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:64px;line-height:1;color:#FFC62E;transform:rotate(14deg);animation:qbob 1.8s ease-in-out infinite;text-shadow:0 4px 0 rgba(20,0,35,.35)}
+.bubble.lead{margin:2px auto 6px}
 .qn{margin:0;font-size:13px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#FFC62E}
 .opts{width:100%;display:flex;flex-direction:column;gap:10px;margin-top:4px;padding-bottom:20px}
 .choice.opt{padding:12px 14px;border-radius:20px;gap:14px;transition:transform .15s,box-shadow .15s,outline-color .15s;outline:3px solid transparent}

@@ -6,7 +6,7 @@ deployed by GitHub Pages from `main`.
 
 ## «¿Qué meeple eres?» — `/meeple/`
 
-A three-question quiz for Instagram (which of the 14 meeple colours you are, with funny board-game lines),
+A six-question quiz for Instagram (which of the 14 meeple colours you are, with funny board-game lines),
 born from the expo's «La pieza perdida» experience; the meeple's manual is at `/meeple/manual/`. Unlike the
 rest of the site it is built: the source (Vite + Preact) is in `campanas/que-meeple-eres/`, and `npm run build`
 there writes the compiled page to `meeple/`, which is what GitHub Pages serves — commit both together. Its own

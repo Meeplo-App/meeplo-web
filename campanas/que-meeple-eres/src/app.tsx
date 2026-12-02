@@ -194,6 +194,17 @@ export class App extends Component<object, State> {
     });
   }
 
+  // «Ver mi resultado» desde el final: regresa a la pantalla del resultado como si fueras atrás.
+  toResult() {
+    this.blip();
+    this.stopTimers();
+    this.track('result_reopened');
+    this.setState((s) => {
+      const i = s.hist.lastIndexOf('resultado');
+      return i >= 0 ? { hist: s.hist.slice(0, i), screen: 'resultado', preview: null, spin: null } : { hist: s.hist.concat([s.screen]), screen: 'resultado', preview: null, spin: null };
+    });
+  }
+
   // Tras compartir o descargar la historia, empujamos a «Conocer Meeplo».
   toMeeplo() {
     if (this.state.screen === 'meeplo') return;
@@ -378,11 +389,11 @@ export class App extends Component<object, State> {
     this.track('handle_copied');
   }
 
-  open(kind: 'find' | 'sell' | 'ios' | 'android') {
-    const map: Record<string, string> = { find: CONFIG.findUrl, sell: CONFIG.sellUrl, ios: CONFIG.appStoreUrl, android: CONFIG.playStoreUrl };
+  open(kind: 'find' | 'ios' | 'android') {
+    const map: Record<string, string> = { find: CONFIG.findUrl, ios: CONFIG.appStoreUrl, android: CONFIG.playStoreUrl };
     this.track(kind === 'ios' || kind === 'android' ? 'store_click' : 'meeplo_click', { target: kind, color: this.state.color });
-    // Sin Universal Links aún: «encontrar/vender» caen al sitio web (que promueve la descarga).
-    const fallback = kind === 'find' || kind === 'sell' ? CONFIG.siteUrl : '';
+    // «Encontrar» abre el buscador del sitio; sin él, la página de inicio.
+    const fallback = kind === 'find' ? CONFIG.siteUrl : '';
     const url = map[kind] || fallback;
     if (url) window.open(url, '_blank', 'noopener,noreferrer');
   }
@@ -487,7 +498,7 @@ export class App extends Component<object, State> {
               <br />
               <em>eres?</em>
             </h2>
-            <p class="a-p">Tres preguntas sobre cómo juegas y te decimos qué meeple eres… con todo y lo que haces en la mesa.</p>
+            <p class="a-p">Seis preguntas rápidas sobre cómo juegas y te decimos qué meeple eres… con todo y lo que haces en la mesa.</p>
             <div class="a-row" aria-hidden="true">
               <div class="a-mp">
                 <Meeple fill="#F2C46D" ink="#3A0F45" mood="happy" />
@@ -570,7 +581,7 @@ export class App extends Component<object, State> {
                       Te retaron: alguien salió <strong>Meeple {ch.label}</strong>, {RESULTS[s.challenger].title.toLowerCase()}. ¿Y tú?
                     </div>
                   ) : (
-                    <div class="bubble rise d2">Tres preguntas y te digo qué meeple eres… y lo que haces en la mesa de juego.</div>
+                    <div class="bubble rise d2">Seis preguntas rápidas y te digo qué meeple eres… y lo que haces en la mesa de juego.</div>
                   )}
                   <div class="actions rise d3">
                     <button class="btn" onClick={() => this.start()}>
@@ -596,8 +607,9 @@ export class App extends Component<object, State> {
                       </div>
                       <div class="shadow" />
                     </div>
+                    {qq.lead && <div class="bubble lead rise d1">{qq.lead}</div>}
                     <p class="qn">
-                      Pregunta {qi + 1} de {QUESTIONS.length}
+                      {qq.lead ? 'Última pregunta' : 'Pregunta ' + (qi + 1) + ' de ' + QUESTIONS.length}
                     </p>
                     <h2 class="h2">{qq.q}</h2>
                     <div class="opts" role="group" aria-label={qq.q}>
@@ -753,8 +765,8 @@ export class App extends Component<object, State> {
                     <button class="btn" onClick={() => this.open('find')}>
                       Quiero encontrar juegos
                     </button>
-                    <button class="btn cream" onClick={() => this.open('sell')}>
-                      Tengo juegos para vender
+                    <button class="btn cream" onClick={() => this.toResult()}>
+                      Ver mi resultado
                     </button>
                     <div class="stores" style={{ marginTop: '12px' }}>
                       <button class="store" onClick={() => this.open('ios')} aria-label="Descargar en el App Store">
@@ -788,9 +800,6 @@ export class App extends Component<object, State> {
                     </div>
                     <p class="note">Meeplo no gestiona pagos ni envíos: hablas directo con quien compra o vende y se ponen de acuerdo.</p>
                     <div class="foot">
-                      <button class="linkbtn" onClick={() => this.go('resultado')}>
-                        Ver mi resultado
-                      </button>
                       <button class="linkbtn" onClick={() => this.restart()}>
                         Volver a jugar
                       </button>

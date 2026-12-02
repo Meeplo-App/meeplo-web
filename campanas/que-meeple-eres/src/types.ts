@@ -1,5 +1,5 @@
 export type Mood = 'happy' | 'joy' | 'wow' | 'sleepy';
-export type Screen = 'intro' | 'q1' | 'q2' | 'q3' | 'revelando' | 'resultado' | 'compartir' | 'meeplo';
+export type Screen = 'intro' | 'q1' | 'q2' | 'q3' | 'q4' | 'q5' | 'q6' | 'revelando' | 'resultado' | 'compartir' | 'meeplo';
 export type ImageKind = 'story';
 
 export interface ColorDef {

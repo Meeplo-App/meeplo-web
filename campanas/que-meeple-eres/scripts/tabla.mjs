@@ -1,58 +1,58 @@
-// Reparte las 64 combinaciones del quiz entre los 14 meeples: cada combinación va al color con
-// más afinidad (los puntos de src/quiz.ts) sin que ningún color tenga más de 5 ni menos de 4.
-// Es una asignación óptima (algoritmo húngaro), así que el resultado es fijo.
-//   node scripts/tabla.mjs           → revisa que RESULT_TABLE en src/quiz.ts esté al día
-//   node scripts/tabla.mjs --imprime → imprime la tabla nueva para pegarla
-import { QUESTIONS, RESULT_ORDER, RESULT_TABLE } from '../src/quiz.ts';
+// Reparte las 4096 combinaciones del quiz (6 preguntas × 4 respuestas) entre los 14 meeples.
+// Cada combinación va al color con más puntos (src/quiz.ts) más un ajuste por color, BIAS, que este
+// script calcula para que todos los colores salgan parecido. Es determinista: mismo quiz, mismo BIAS.
+//   node scripts/tabla.mjs           → revisa que BIAS en src/quiz.ts esté al día y el reparto parejo
+//   node scripts/tabla.mjs --imprime → calcula e imprime el BIAS nuevo para pegarlo
+import { QUESTIONS, RESULT_ORDER, BIAS, scoreFor } from '../src/quiz.ts';
 
+const N = QUESTIONS.length;
 const combos = [];
-for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) for (let c = 0; c < 4; c++) combos.push([a, b, c]);
-const score = (combo, color) => combo.reduce((s, ans, i) => s + (QUESTIONS[i].options[ans].points[color] || 0), 0);
+for (let k = 0; k < 4 ** N; k++) combos.push(Array.from({ length: N }, (_, i) => Math.floor(k / 4 ** (N - 1 - i)) % 4));
+const scores = combos.map((cb) => RESULT_ORDER.map((c) => scoreFor(cb, c)));
+const target = combos.length / RESULT_ORDER.length;
 
-// Columnas: 5 lugares por color (70). Filas: las 64 combinaciones + 6 de relleno que solo caben en
-// un 5.º lugar; así los cuatro primeros lugares de cada color se llenan con combinaciones reales.
-const slots = [];
-RESULT_ORDER.forEach((color) => { for (let k = 0; k < 5; k++) slots.push({ color, fifth: k === 4 }); });
-const cost = combos.map((cb) => slots.map((sl) => -score(cb, sl.color)));
-for (let d = 0; d < slots.length - combos.length; d++) cost.push(slots.map((sl) => (sl.fifth ? 0 : 1e6)));
-
-// Algoritmo húngaro para n filas ≤ m columnas (e-maxx).
-function hungarian(a) {
-  const n = a.length, m = a[0].length, INF = 1e9;
-  const u = Array(n + 1).fill(0), v = Array(m + 1).fill(0), p = Array(m + 1).fill(0), way = Array(m + 1).fill(0);
-  for (let i = 1; i <= n; i++) {
-    p[0] = i; let j0 = 0;
-    const minv = Array(m + 1).fill(INF), used = Array(m + 1).fill(false);
-    do {
-      used[j0] = true; const i0 = p[j0]; let delta = INF, j1 = 0;
-      for (let j = 1; j <= m; j++) if (!used[j]) {
-        const cur = a[i0 - 1][j - 1] - u[i0] - v[j];
-        if (cur < minv[j]) { minv[j] = cur; way[j] = j0; }
-        if (minv[j] < delta) { delta = minv[j]; j1 = j; }
-      }
-      for (let j = 0; j <= m; j++) if (used[j]) { u[p[j]] += delta; v[j] -= delta; } else minv[j] -= delta;
-      j0 = j1;
-    } while (p[j0] !== 0);
-    do { const j1 = way[j0]; p[j0] = p[j1]; j0 = j1; } while (j0);
+function assign(bias) {
+  const count = Array(RESULT_ORDER.length).fill(0);
+  for (const sc of scores) {
+    let best = 0, top = -Infinity;
+    sc.forEach((v, j) => { const w = v + bias[j]; if (w > top + 1e-9) { top = w; best = j; } });
+    count[best]++;
   }
-  const row = Array(n);
-  for (let j = 1; j <= m; j++) if (p[j]) row[p[j] - 1] = j - 1;
-  return row;
+  return count;
 }
+const spread = (count) => (Math.max(...count) - Math.min(...count)) / target;
 
-const table = hungarian(cost).slice(0, combos.length).map((j) => slots[j].color);
-const per = Object.fromEntries(RESULT_ORDER.map((k) => [k, []]));
-table.forEach((color, i) => per[color].push(combos[i].map((x) => x + 1).join('') + '(' + score(combos[i], color) + ')'));
-for (const [k, v] of Object.entries(per)) console.log(k.padEnd(12), v.length, v.join(' '));
-
-const sizes = Object.values(per).map((v) => v.length);
-const balanced = Math.min(...sizes) >= 4 && Math.max(...sizes) <= 5;
 if (process.argv.includes('--imprime')) {
-  console.log('\nexport const RESULT_TABLE = [\n' + RESULT_ORDER.map(() => '').slice(0, 0).join('') +
-    Array.from({ length: 16 }, (_, r) => '  ' + table.slice(r * 4, r * 4 + 4).map((c) => "'" + c + "'").join(', ') + ',').join('\n') + '\n];');
-  process.exit(balanced ? 0 : 1);
+  // Búsqueda por coordenadas: prueba mover el ajuste de cada color y se queda con lo que más empareja
+  // (suma de cuadrados de la diferencia contra el objetivo). Pasos de 0.01 para que el redondeo no cambie nada.
+  const cost = (count) => count.reduce((a, n) => a + (n - target) ** 2, 0);
+  let bias = Array(RESULT_ORDER.length).fill(0);
+  let cur = cost(assign(bias));
+  for (const step of [1, 0.5, 0.25, 0.1, 0.05, 0.02, 0.01, 0.005]) {
+    for (let round = 0, moved = true; moved && round < 200; round++) {
+      moved = false;
+      for (let j = 0; j < bias.length; j++) {
+        for (const d of [-4, -3, -2, -1, 1, 2, 3, 4]) {
+          const b = bias.slice(); b[j] = Math.round((b[j] + d * step) * 1000) / 1000;
+          const c = cost(assign(b));
+          if (c < cur) { cur = c; bias = b; moved = true; }
+        }
+      }
+    }
+  }
+  const best = { bias };
+  const rounded = best.bias.map((b) => Math.round(b * 1000) / 1000);
+  const count = assign(rounded);
+  RESULT_ORDER.forEach((c, j) => console.log(c.padEnd(12), String(count[j]).padStart(4), (rounded[j] >= 0 ? '+' : '') + rounded[j].toFixed(3)));
+  console.log('\nexport const BIAS: Record<string, number> = {\n' + RESULT_ORDER.map((c, j) => `  ${c}: ${rounded[j]},`).join('\n') + '\n};');
+  process.exit(0);
 }
-const same = JSON.stringify(table) === JSON.stringify(RESULT_TABLE);
-console.log(balanced ? 'Reparto parejo (4–5 por color).' : 'DESBALANCEADO');
-console.log(same ? 'RESULT_TABLE al día.' : 'RESULT_TABLE NO coincide: corre con --imprime y pégala en src/quiz.ts.');
-process.exit(balanced && same ? 0 : 1);
+
+const bias = RESULT_ORDER.map((c) => BIAS[c] || 0);
+const count = assign(bias);
+RESULT_ORDER.forEach((c, j) => console.log(c.padEnd(12), String(count[j]).padStart(4), (count[j] / combos.length * 100).toFixed(1) + ' %'));
+const s = spread(count);
+const ok = s <= 0.25;
+console.log(`\nObjetivo ${target.toFixed(0)} por color; diferencia entre el que más y el que menos: ${(s * 100).toFixed(0)} %.`);
+console.log(ok ? 'Reparto parejo.' : 'DESBALANCEADO: corre con --imprime y pega el BIAS nuevo en src/quiz.ts.');
+process.exit(ok ? 0 : 1);
