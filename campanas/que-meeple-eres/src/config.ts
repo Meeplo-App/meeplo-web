@@ -1,6 +1,6 @@
 // =========================================================
 // CONFIGURACIÓN — todo lo que cambia entre prototipo y producción.
-// Los valores vacíos son «pendientes por confirmar» (SPEC §11): se dejan como
+// Los valores vacíos son «pendientes por confirmar» (ver README): se dejan como
 // placeholder, nunca se inventan. Con apiBase vacío la experiencia corre en
 // modo demo (estadísticas demostrativas, eventos solo locales, sin red).
 // =========================================================

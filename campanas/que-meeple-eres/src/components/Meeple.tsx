@@ -22,7 +22,7 @@ interface MeepleProps {
 
 // Mascota de la experiencia = la pieza física (meeple clásico de madera).
 // IDs de <defs> únicos por instancia (useId): si se repiten y la primera instancia
-// está en un nodo display:none, Chrome deja de pintar el resto (SPEC §5).
+// está en un nodo display:none, Chrome deja de pintar el resto.
 export function Meeple({ fill = '#D93A2B', ink = '#3A0F45', mood = 'happy', face = true, blink = false, id }: MeepleProps) {
   const uid = useId().replace(/[:]/g, '');
   if (CONFIG.mascota === 'marca') {

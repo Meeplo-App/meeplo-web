@@ -8,7 +8,7 @@ se comparte como historia de Instagram (imagen 1080×1920) o con un enlace para 
 Nació de «La pieza perdida», la experiencia de la expo (repositorio privado
 `AndorHerrera/meeplo-pieza-perdida`, commit `9f2d93b`): mismas animaciones, mascota, colores,
 historia y pantalla final; adoptar/regalar, el certificado y el contador se quitaron porque
-dependían de la pieza física. `SPEC.md` describe esa versión original; este README manda donde difieren.
+dependían de la pieza física. La especificación de esa versión original vive en el repositorio privado de la campaña.
 
 ## Dónde vive
 
@@ -77,7 +77,7 @@ Endpoints del Worker:
 - `POST /api/events` `{ pid, name, at, ... }`
 - `GET /api/stats` → `{ total, colors, adopt, gift }`
 
-## Pendientes por confirmar (SPEC §11)
+## Pendientes por confirmar
 
 Quedan como placeholders en `src/config.ts`, no se inventan:
 

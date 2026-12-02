@@ -19,7 +19,7 @@ export const COLORS: ColorDef[] = [
   { id: 'blanco', label: 'Blanco', plural: 'Blancos', hex: '#F8F4EC', ink: '#3A0F45', nick: 'Copito' },
   { id: 'gris', label: 'Gris', plural: 'Grises', hex: '#A3A0A8', ink: '#3A0F45', nick: 'Grisú' },
   { id: 'negro', label: 'Negro', plural: 'Negros', hex: '#2B2730', ink: '#FFF3E3', nick: 'Sombra' },
-  // Hex aproximados de las piezas reales (pendiente afinarlos con las piezas físicas, SPEC §11).
+  // Hex aproximados de las piezas reales (pendiente afinarlos con las piezas físicas).
   { id: 'cafe', label: 'Café', plural: 'Cafés', hex: '#8C5A2E', ink: '#FFF3E3', nick: 'Cafecito' },
   { id: 'celeste', label: 'Celeste', plural: 'Celestes', hex: '#4FB0E5', ink: '#3A0F45', nick: 'Cielito' },
   { id: 'fucsia', label: 'Fucsia', plural: 'Fucsias', hex: '#E0218A', ink: '#FFF3E3', nick: 'Fucsi' },

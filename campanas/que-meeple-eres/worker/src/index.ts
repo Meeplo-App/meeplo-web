@@ -7,7 +7,7 @@
 //
 // El contador vive en un Durable Object (consistencia fuerte; evita carreras).
 // NO está activo por defecto: la SPA corre en modo demo mientras CONFIG.apiBase esté vacío.
-// Nunca se reciben nombres de destinatario ni dedicatorias (ver SPEC §8).
+// Nunca se reciben nombres de destinatario ni dedicatorias.
 
 export interface Env {
   COUNTER: DurableObjectNamespace;
