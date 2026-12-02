@@ -1,18 +1,10 @@
 import { useState } from 'preact/hooks';
 import { COLORS, MEEPLE_PATH } from '../data';
 import { CONFIG } from '../config';
+import { BrandLogo } from '../components/BrandLogo';
 import { Meeple } from '../components/Meeple';
 import type { ColorDef } from '../types';
 import { CARE_ICONS, ORIGIN_WINK, PERSONALITIES, STATS, STAT_LABELS } from './manual-data';
-
-function BrandLogo({ size = 30 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
-      <rect x="1.5" y="1.5" width="97" height="97" rx="24" fill="#3B0F45" stroke="rgba(255,255,255,0.22)" stroke-width="3" />
-      <path d={MEEPLE_PATH} fill="#F2C46D" transform="translate(16 15) scale(0.7)" />
-    </svg>
-  );
-}
 
 function DecoMeeple({ style }: { style: Record<string, string> }) {
   return (

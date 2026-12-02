@@ -1,5 +1,7 @@
 import { useId } from 'preact/hooks';
 import { PIECE_PATH } from '../data';
+import { CONFIG } from '../config';
+import { mascotSvg } from '../mascota';
 import type { Mood } from '../types';
 
 function shade(hex: string, f: number): string {
@@ -15,13 +17,24 @@ interface MeepleProps {
   mood?: Mood;
   face?: boolean;
   blink?: boolean; // parpadeo suave (solo donde se carga la animación mpBlink)
+  id?: string; // color del resultado: con la mascota de marca le pone su cara y su accesorio
 }
 
 // Mascota de la experiencia = la pieza física (meeple clásico de madera).
 // IDs de <defs> únicos por instancia (useId): si se repiten y la primera instancia
 // está en un nodo display:none, Chrome deja de pintar el resto (SPEC §5).
-export function Meeple({ fill = '#D93A2B', ink = '#3A0F45', mood = 'happy', face = true, blink = false }: MeepleProps) {
+export function Meeple({ fill = '#D93A2B', ink = '#3A0F45', mood = 'happy', face = true, blink = false, id }: MeepleProps) {
   const uid = useId().replace(/[:]/g, '');
+  if (CONFIG.mascota === 'marca') {
+    return (
+      <div
+        class="mascota"
+        style={{ display: 'block', width: '100%', aspectRatio: '1 / 1' }}
+        aria-hidden="true"
+        dangerouslySetInnerHTML={{ __html: mascotSvg({ hex: fill, ink, id, expression: face ? mood : 'happy', uid: 'k' + uid }) }}
+      />
+    );
+  }
   const dark = fill.toUpperCase() === '#2B2730';
   const side = dark ? '#141117' : shade(fill, 0.26);
   const side2 = dark ? '#0C0A0E' : shade(fill, 0.4);

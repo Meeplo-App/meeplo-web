@@ -19,4 +19,7 @@ export const CONFIG = {
   sellUrl: '', // Universal link para publicar un juego (si vacío → cae a siteUrl)
   apiBase: '', // Worker de Cloudflare (eventos). Vacío = sin red: los eventos solo quedan en el teléfono
   storageKey: 'meeplo-que-meeple-v1',
+  // Qué meeple se dibuja: 'marca' = la mascota del ícono de la app con cara y accesorio por resultado
+  // (src/mascota.ts); 'pieza' = los meeples de madera originales de la expo (components/Meeple.tsx).
+  mascota: 'marca' as 'marca' | 'pieza',
 } as const;

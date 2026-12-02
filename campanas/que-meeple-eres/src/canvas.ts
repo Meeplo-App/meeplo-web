@@ -4,6 +4,40 @@ import { CONFIG } from './config';
 import { MEEPLE_PATH, PIECE_PATH } from './data';
 import type { QuizResult } from './quiz';
 import type { ColorDef } from './types';
+import { mascotSvg, MASCOT_VIEWBOX } from './mascota';
+import icono from './assets/meeplo-icono.png';
+
+export interface StoryArt {
+  mascot?: HTMLImageElement; // la mascota de marca del resultado (si CONFIG.mascota es 'marca')
+  logo?: HTMLImageElement; // el ícono real de la app
+}
+
+function loadImg(src: string): Promise<HTMLImageElement | undefined> {
+  return new Promise((res) => {
+    const im = new Image();
+    im.onload = () => res(im);
+    im.onerror = () => res(undefined); // si falla, se dibuja la versión vectorial de siempre
+    im.src = src;
+  });
+}
+
+// Carga las imágenes de la historia antes de dibujar (el canvas no puede esperar dentro de drawStory).
+export async function loadStoryArt(c: ColorDef): Promise<StoryArt> {
+  const [, , vw, vh] = MASCOT_VIEWBOX.split(' ').map(Number);
+  const svg = mascotSvg({ hex: c.hex, ink: c.ink, id: c.id, uid: 'st' }).replace('<svg ', `<svg width="${vw * 8}" height="${vh * 8}" `);
+  const [mascot, logo] = await Promise.all([
+    CONFIG.mascota === 'marca' ? loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)) : Promise.resolve(undefined),
+    loadImg(icono),
+  ]);
+  return { mascot, logo };
+}
+
+// La mascota de marca en el canvas: (cx, cy) es el centro del cuadro 0–100 de la silueta.
+function drawMascot(ctx: Ctx, im: HTMLImageElement, cx: number, cy: number, size: number) {
+  const [vx, vy, vw, vh] = MASCOT_VIEWBOX.split(' ').map(Number);
+  const k = size / 100;
+  ctx.drawImage(im, cx + (vx - 50) * k, cy + (vy - 50) * k, vw * k, vh * k);
+}
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -137,7 +171,7 @@ function ghostMeeple(ctx: Ctx, cx: number, cy: number, size: number, rot: number
   ctx.restore();
 }
 
-function drawLogo(ctx: Ctx, x: number, y: number, h: number, textColor: string, align: 'left' | 'center') {
+function drawLogo(ctx: Ctx, x: number, y: number, h: number, textColor: string, align: 'left' | 'center', icon?: HTMLImageElement) {
   ctx.save();
   ctx.font = '800 ' + Math.round(h) + 'px "Baloo 2", sans-serif';
   const tw = ctx.measureText('Meeplo').width;
@@ -145,17 +179,28 @@ function drawLogo(ctx: Ctx, x: number, y: number, h: number, textColor: string, 
   let sx = x;
   if (align === 'center') sx = x - total / 2;
   rr(ctx, sx, y - h * 0.62, h * 1.1, h * 1.1, h * 0.27);
-  ctx.fillStyle = '#3B0F45';
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,.25)';
-  ctx.lineWidth = Math.max(2, h * 0.04);
-  ctx.stroke();
-  ctx.save();
-  ctx.translate(sx + h * 0.17, y - h * 0.47);
-  ctx.scale(h * 0.0077, h * 0.0077);
-  ctx.fillStyle = '#F2C46D';
-  ctx.fill(new Path2D(MEEPLE_PATH));
-  ctx.restore();
+  if (icon) {
+    ctx.save();
+    ctx.clip();
+    ctx.drawImage(icon, sx, y - h * 0.62, h * 1.1, h * 1.1);
+    ctx.restore();
+    rr(ctx, sx, y - h * 0.62, h * 1.1, h * 1.1, h * 0.27);
+    ctx.strokeStyle = 'rgba(255,255,255,.25)';
+    ctx.lineWidth = Math.max(2, h * 0.04);
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = '#3B0F45';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.25)';
+    ctx.lineWidth = Math.max(2, h * 0.04);
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(sx + h * 0.17, y - h * 0.47);
+    ctx.scale(h * 0.0077, h * 0.0077);
+    ctx.fillStyle = '#F2C46D';
+    ctx.fill(new Path2D(MEEPLE_PATH));
+    ctx.restore();
+  }
   ctx.fillStyle = textColor;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
@@ -192,9 +237,9 @@ function purpleBg(ctx: Ctx, W: number, H: number) {
 
 // Historia de Instagram (1080×1920): «¡Soy Meeple Rojo!», tu meeple, su título y sus tres frases,
 // y la invitación a que tus amigos lo descubran.
-export function drawStory(ctx: Ctx, W: number, H: number, c: ColorDef, r: QuizResult) {
+export function drawStory(ctx: Ctx, W: number, H: number, c: ColorDef, r: QuizResult, art: StoryArt = {}) {
   purpleBg(ctx, W, H);
-  drawLogo(ctx, W / 2, 140, 66, '#FFFFFF', 'center');
+  drawLogo(ctx, W / 2, 140, 66, '#FFFFFF', 'center', art.logo);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#FFFFFF';
@@ -243,7 +288,8 @@ export function drawStory(ctx: Ctx, W: number, H: number, c: ColorDef, r: QuizRe
   ctx.beginPath();
   ctx.arc(0, -215, 140, 0, Math.PI * 2);
   ctx.fill();
-  drawMeeple(ctx, 0, -215, 270, c);
+  if (art.mascot) drawMascot(ctx, art.mascot, 0, -215, 270);
+  else drawMeeple(ctx, 0, -215, 270, c);
   ctx.fillStyle = '#2A0A3D';
   fitFont(ctx, r.title, (n) => '700 ' + n + 'px "Caveat", cursive', 108, 720);
   ctx.fillText(r.title, 0, 30);
@@ -288,7 +334,7 @@ export function drawStory(ctx: Ctx, W: number, H: number, c: ColorDef, r: QuizRe
   ctx.fillText(CONFIG.quizUrl.replace(/^https?:\/\//, '').replace(/\/$/, ''), W / 2, 1668);
   ctx.fillStyle = '#FFF3E3';
   ctx.fillRect(0, 1750, W, 170);
-  drawLogo(ctx, 110, 1835, 58, '#2A0A3D', 'left');
+  drawLogo(ctx, 110, 1835, 58, '#2A0A3D', 'left', art.logo);
   ctx.textAlign = 'right';
   ctx.fillStyle = '#4A0D6B';
   ctx.font = '800 32px "Nunito", sans-serif';

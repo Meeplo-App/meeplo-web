@@ -1,22 +1,14 @@
 import { Component } from 'preact';
 import { CONFIG } from './config';
 import { COLORS, DEFAULT_COLOR, CONFETTI, DOTS, MEEPLE_PATH, PERSIST, QUESTION_SCREENS, SCREENS, STEP_OF } from './data';
-import { drawStory } from './canvas';
+import { drawStory, loadStoryArt } from './canvas';
 import { QUESTIONS, RESULTS, resultFor } from './quiz';
+import { BrandLogo } from './components/BrandLogo';
 import { Meeple } from './components/Meeple';
 import type { AnalyticsEvent, ColorDef, Screen, State } from './types';
 
 // ---- Ícono de marca (cuadro ciruela + mascota dorada saludando) ----
 // El wordmark «Meeplo» lo pone el contenedor .logo; su color viene del CSS del padre.
-function BrandLogo({ size = 30 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
-      <rect x="1.5" y="1.5" width="97" height="97" rx="24" fill="#3B0F45" stroke="rgba(255,255,255,0.22)" stroke-width="3" />
-      <path d={MEEPLE_PATH} fill="#F2C46D" transform="translate(16 15) scale(0.7)" />
-    </svg>
-  );
-}
-
 function DecoMeeple({ style }: { style: Record<string, string> }) {
   return (
     <svg class="deco" style={style} viewBox="0 0 100 100" aria-hidden="true">
@@ -286,7 +278,7 @@ export class App extends Component<object, State> {
     cv.width = W;
     cv.height = H;
     const ctx = cv.getContext('2d')!;
-    drawStory(ctx, W, H, c, r);
+    drawStory(ctx, W, H, c, r, await loadStoryArt(c));
     const url = cv.toDataURL('image/png');
     cv.toBlob((b) => {
       if (b) this.storyBlob = b;
@@ -649,7 +641,7 @@ export class App extends Component<object, State> {
                     <div class="spot" />
                     <div class={jumpCls} key={'r' + s.bounce}>
                       <div class="bob">
-                        <Meeple fill={c.hex} ink={c.ink} mood="joy" />
+                        <Meeple fill={c.hex} ink={c.ink} mood="joy" id={c.id} />
                       </div>
                     </div>
                     <div class="shadow" />
@@ -737,7 +729,7 @@ export class App extends Component<object, State> {
                   <div class="duo" role="img" aria-label={cAlt + ' junto a una caja de juego'}>
                     <div style={{ width: '96px' }}>
                       <div class="bob">
-                        <Meeple fill={c.hex} ink={c.ink} mood="joy" />
+                        <Meeple fill={c.hex} ink={c.ink} mood="joy" id={c.id} />
                       </div>
                     </div>
                     <svg width="104" height="88" viewBox="0 0 120 100" aria-hidden="true">
