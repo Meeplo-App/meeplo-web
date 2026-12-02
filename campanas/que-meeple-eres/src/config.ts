@@ -5,8 +5,10 @@
 // modo demo (estadísticas demostrativas, eventos solo locales, sin red).
 // =========================================================
 export const CONFIG = {
-  campaign: 'la-pieza-perdida',
-  defaultSource: 'caja-qr',
+  campaign: 'que-meeple-eres',
+  defaultSource: 'directo',
+  // Dirección pública del quiz: va en la historia y en el enlace para retar a tus amigos.
+  quizUrl: 'https://meeplo.com.mx/meeple/',
   igHandle: '@meeplo.app', // Instagram oficial
   igUrl: 'https://instagram.com/meeplo.app',
   siteUrl: 'https://meeplo.com.mx', // Sitio web (también fallback de los CTA mientras no haya Universal Links)
@@ -15,8 +17,6 @@ export const CONFIG = {
   showPlay: true,
   findUrl: '', // Universal link de búsqueda (si vacío → cae a siteUrl)
   sellUrl: '', // Universal link para publicar un juego (si vacío → cae a siteUrl)
-  apiBase: '', // Worker de Cloudflare (contador y eventos). Vacío = modo demo
-  storageKey: 'meeplo-pieza-perdida-v1',
-  // Insignia «Datos de demostración» sobre el contador (solo relevante en modo demo).
-  showDemoBadge: true,
+  apiBase: '', // Worker de Cloudflare (eventos). Vacío = sin red: los eventos solo quedan en el teléfono
+  storageKey: 'meeplo-que-meeple-v1',
 } as const;

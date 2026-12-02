@@ -1,23 +1,39 @@
-# Meeplo — «La pieza perdida»
+# Meeplo — «¿Qué meeple eres?»
 
-Experiencia web de campaña (mobile first) para Meeplo. Una persona escanea el QR de su
-cajita, descubre su meeple, lo **adopta** (nombre + certificado) o lo **regala** (tarjeta),
-comparte una historia de Instagram y conoce la app Meeplo.
+Quiz web (mobile first) para Instagram: tres preguntas sobre cómo juegas y te dice qué meeple eres
+(uno de los 14 colores), con un título y tres frases graciosas de situaciones de juego. El resultado
+se comparte como historia de Instagram (imagen 1080×1920) o con un enlace para retar a tus amigos
+(`?r=<color>`: quien lo abre ve «Te retaron: alguien salió Meeple Rojo…»). Cierra con «Conocer Meeplo».
 
-Portada del prototipo de diseño a una SPA real. Fuente de verdad del producto: `SPEC.md`.
+Nació de «La pieza perdida», la experiencia de la expo (repositorio privado
+`AndorHerrera/meeplo-pieza-perdida`, commit `9f2d93b`): mismas animaciones, mascota, colores,
+historia y pantalla final; adoptar/regalar, el certificado y el contador se quitaron porque
+dependían de la pieza física. `SPEC.md` describe esa versión original; este README manda donde difieren.
 
-> **Aquí, en meeplo-web:** la copia que vive en `https://meeplo.com.mx/pieza-perdida/`, traída del
-> repositorio privado `AndorHerrera/meeplo-pieza-perdida` (commit `9f2d93b`, sin `referencia/` ni
-> `PROMPT.md`). Este folder es el **código fuente**; GitHub Pages no compila, así que la página que se
-> sirve es la **compilada** en `/pieza-perdida/` en la raíz del repositorio. Después de cualquier cambio:
->
-> ```bash
-> cd campanas/pieza-perdida
-> npm ci          # solo la primera vez
-> npm run build   # reescribe ../../pieza-perdida/ — súbelo en el mismo commit que el cambio
-> ```
->
-> El manual vive en `/pieza-perdida/manual/` (antes `/manual`). `/campanas/` está en `robots.txt`.
+## Dónde vive
+
+- **Página:** `https://meeplo.com.mx/meeple/` (manual del meeple en `/meeple/manual/`).
+- **Este folder es el código fuente.** GitHub Pages no compila: lo que se sirve es la página
+  **compilada** en `/meeple/` en la raíz de meeplo-web. Después de cualquier cambio:
+
+  ```bash
+  cd campanas/que-meeple-eres
+  npm ci          # solo la primera vez
+  npm run build   # reescribe ../../meeple/ — súbelo en el mismo commit que el cambio
+  ```
+- `/campanas/` está en `robots.txt`.
+
+## El quiz — `src/quiz.ts`
+
+- `QUESTIONS`: las tres preguntas, cuatro respuestas cada una, y los puntos de cada respuesta
+  (con qué colores encaja).
+- `RESULTS`: título y tres frases por color.
+- `RESULT_TABLE`: qué meeple sale en cada una de las 64 combinaciones. La genera
+  `node scripts/tabla.mjs --imprime` a partir de los puntos: reparte 4 o 5 combinaciones por color,
+  cada una al color más afín posible. **Si cambias preguntas o puntos, regenera la tabla y pégala**;
+  `node scripts/tabla.mjs` sin argumentos revisa que esté al día.
+
+Flujo: `intro → q1 → q2 → q3 → revelando (el meeple cambia de color ~2 s) → resultado → compartir → meeplo`.
 
 ## Stack
 

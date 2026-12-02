@@ -259,7 +259,7 @@ export function Manual() {
         </section>
 
         <p class="fine" style={{ marginTop: '6px' }}>
-          «La pieza perdida» · una experiencia de Meeplo
+          «¿Qué meeple eres?» · un juego de Meeplo
         </p>
       </div>
     </div>

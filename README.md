@@ -4,12 +4,13 @@ The site at `https://meeplo.com.mx`: the landing page, the legal pages, `.well-k
 and Android App Links), the public listing page, the public store page and the directory of places. Plain HTML, CSS and JavaScript, no build step,
 deployed by GitHub Pages from `main`.
 
-## «La pieza perdida» — `/pieza-perdida/`
+## «¿Qué meeple eres?» — `/meeple/`
 
-The campaign page from the expo (scan the QR on the box, meet your meeple, adopt or gift it), with its
-manual at `/pieza-perdida/manual/`. Unlike the rest of the site it is built: the source (Vite + Preact)
-is in `campanas/pieza-perdida/`, and `npm run build` there writes the compiled page to `pieza-perdida/`,
-which is what GitHub Pages serves — commit both together. Its own README has the details.
+A three-question quiz for Instagram (which of the 14 meeple colours you are, with funny board-game lines),
+born from the expo's «La pieza perdida» experience; the meeple's manual is at `/meeple/manual/`. Unlike the
+rest of the site it is built: the source (Vite + Preact) is in `campanas/que-meeple-eres/`, and `npm run build`
+there writes the compiled page to `meeple/`, which is what GitHub Pages serves — commit both together. Its own
+README has the details.
 
 ## The public listing page — `/l/?id=<uuid>`
 
