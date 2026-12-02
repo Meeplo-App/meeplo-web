@@ -31,12 +31,12 @@ export const COLORS: ColorDef[] = [
 // Color de marca antes de la revelación (dorado).
 export const DEFAULT_COLOR: ColorDef = { id: '', label: 'Dorado', plural: '', hex: '#F2C46D', ink: '#3A0F45', nick: '' };
 
-export const SCREENS: Screen[] = ['intro', 'q1', 'q2', 'q3', 'revelando', 'resultado', 'compartir', 'meeplo'];
+export const SCREENS: Screen[] = ['intro', 'q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'revelando', 'resultado', 'compartir', 'meeplo'];
 
-export const QUESTION_SCREENS: Screen[] = ['q1', 'q2', 'q3'];
+export const QUESTION_SCREENS: Screen[] = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'];
 
-export const STEP_OF: Record<string, number> = { intro: 0, q1: 1, q2: 2, q3: 3, revelando: 3, resultado: 4, compartir: 4, meeplo: 5 };
-export const DOTS = 5;
+export const STEP_OF: Record<string, number> = { intro: 0, q1: 1, q2: 2, q3: 3, q4: 4, q5: 5, q6: 6, revelando: 6, resultado: 7, compartir: 7, meeplo: 8 };
+export const DOTS = 8;
 
 export const CONFETTI = Array.from({ length: 18 }, (_, i) => ({
   left: (i * 37 + 7) % 100,

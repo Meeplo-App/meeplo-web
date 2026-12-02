@@ -1,9 +1,10 @@
 # Meeplo — «¿Qué meeple eres?»
 
-Quiz web (mobile first) para Instagram: tres preguntas sobre cómo juegas y te dice qué meeple eres
+Quiz web (mobile first) para Instagram: seis preguntas rápidas sobre cómo juegas y te dice qué meeple eres
 (uno de los 14 colores), con un título y tres frases graciosas de situaciones de juego. El resultado
 se comparte como historia de Instagram (imagen 1080×1920) o con un enlace para retar a tus amigos
-(`?r=<color>`: quien lo abre ve «Te retaron: alguien salió Meeple Rojo…»). Cierra con «Conocer Meeplo».
+(`?r=<color>`: quien lo abre ve «Te retaron: alguien salió Meeple Rojo…»). Cierra con «Conocer Meeplo»:
+«Quiero encontrar juegos» (el buscador del sitio, `/buscar/`) y «Ver mi resultado».
 
 Nació de «La pieza perdida», la experiencia de la expo (repositorio privado
 `AndorHerrera/meeplo-pieza-perdida`, commit `9f2d93b`): mismas animaciones, mascota, colores,
@@ -25,15 +26,15 @@ dependían de la pieza física. La especificación de esa versión original vive
 
 ## El quiz — `src/quiz.ts`
 
-- `QUESTIONS`: las tres preguntas, cuatro respuestas cada una, y los puntos de cada respuesta
-  (con qué colores encaja).
+- `QUESTIONS`: las seis preguntas, cuatro respuestas cada una, y los puntos de cada respuesta
+  (con qué colores encaja). La sexta lleva `lead`: «Ya tengo tu color… solo quiero confirmar algo.»
 - `RESULTS`: título y tres frases por color.
-- `RESULT_TABLE`: qué meeple sale en cada una de las 64 combinaciones. La genera
-  `node scripts/tabla.mjs --imprime` a partir de los puntos: reparte 4 o 5 combinaciones por color,
-  cada una al color más afín posible. **Si cambias preguntas o puntos, regenera la tabla y pégala**;
-  `node scripts/tabla.mjs` sin argumentos revisa que esté al día.
+- `resultFor`: te toca el color con más puntos (cada pregunta con su peso en `WEIGHTS`; la última
+  pesa 1.5) más su ajuste en `BIAS`. `BIAS` lo calcula `node scripts/tabla.mjs --imprime` para que
+  las 4096 combinaciones se repartan parejo (hoy entre 283 y 306 por color). **Si cambias preguntas,
+  puntos o pesos, recalcula `BIAS` y pégalo**; `node scripts/tabla.mjs` sin argumentos revisa el reparto.
 
-Flujo: `intro → q1 → q2 → q3 → revelando (el meeple cambia de color ~2 s) → resultado → compartir → meeplo`.
+Flujo: `intro → q1 … q6 → revelando (el meeple cambia de color ~2 s) → resultado → compartir → meeplo`.
 
 ## Stack
 

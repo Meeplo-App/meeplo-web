@@ -15,8 +15,7 @@ export const CONFIG = {
   appStoreUrl: 'https://apps.apple.com/mx/app/meeplo/id6824672527',
   playStoreUrl: 'https://play.google.com/store/apps/details?id=com.meeplo.meeploapp',
   showPlay: true,
-  findUrl: '', // Universal link de búsqueda (si vacío → cae a siteUrl)
-  sellUrl: '', // Universal link para publicar un juego (si vacío → cae a siteUrl)
+  findUrl: 'https://meeplo.com.mx/buscar/', // «Quiero encontrar juegos»: el buscador del sitio (si vacío → siteUrl)
   apiBase: '', // Worker de Cloudflare (eventos). Vacío = sin red: los eventos solo quedan en el teléfono
   storageKey: 'meeplo-que-meeple-v1',
   // Qué meeple se dibuja: 'marca' = la mascota del ícono de la app con cara y accesorio por resultado
