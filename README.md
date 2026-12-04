@@ -179,6 +179,21 @@ jugar») and from every place's page.
 - **Trying it locally:** `?env=staging` or `?env=local` (with `&port=55321` for a UI-test lane), only on localhost; the
   store page takes the same parameters.
 
+## Turning the email notices off — `/baja/?t=<token>`
+
+The link at the end of every email notice (Meeplo-iOS migration 101, the `send-email` Edge Function). The page
+does nothing on its own: mail scanners open links, so the emails stop only when the person presses
+**«Dejar de recibir estos correos»**, which posts the token to `send-email?t=<token>` (no key, no account). Four
+states: asking, done, an unknown token (404) and an incomplete link (no 48-character hex token). `noindex`, and no
+referrer leaves the page. Mail apps' one-click unsubscribe (the email's `List-Unsubscribe` header) goes straight to
+the function and never reaches this page.
+
+- `assets/unsubscribe-rules.js` — pure rules (the token, the function's address, the outcome). Tested by
+  `tests/unsubscribe-rules.test.mjs`.
+- `assets/unsubscribe.js` — the page. Production by default; `?env=staging` or `?env=local` only on localhost (the
+  function answers CORS for `https://meeplo.com.mx` and for `http://localhost` / `127.0.0.1`).
+- It talks to production, so it is merged before the flag `avisos_correo` opens there.
+
 ## Link previews — `worker/` (live since 2026-11-21)
 
 A shared listing or store link shows its own photo, title and price in WhatsApp, iMessage, Telegram, Facebook and X
