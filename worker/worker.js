@@ -1,4 +1,5 @@
-// Cloudflare Worker in front of GitHub Pages, on meeplo.com.mx/l/* and meeplo.com.mx/t/* only (wrangler.toml).
+// Cloudflare Worker in front of GitHub Pages, on meeplo.com.mx/l/*, meeplo.com.mx/t/* and meeplo.com.mx/sitemap.txt
+// only (wrangler.toml).
 // It serves GitHub Pages' page with the listing's or the store's own preview tags, so a shared link shows its
 // photo, title and price. Whatever goes wrong — an unknown or sold listing, a hidden store, a slow or failing
 // backend — it returns the page exactly as GitHub Pages served it: the worst case is today's generic preview.
@@ -9,11 +10,15 @@ import preview from "./preview.js";
 
 const TIMEOUT_MS = 1500;
 const CACHE_SECONDS = 300;
+const SITEMAP_PATH = "/sitemap.txt";
+const SITEMAP_TIMEOUT_MS = 10000;
+const SITEMAP_CACHE_SECONDS = 3600;
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (request.method !== "GET" && request.method !== "HEAD") return fetch(request);
+    if (url.pathname === SITEMAP_PATH) return sitemap(request, env, ctx);
 
     const target = preview.route(url.pathname, url.search, listingRules, storeRules);
     if (target && target.kind === "redirect") return Response.redirect(url.origin + target.location, 301);
@@ -36,6 +41,43 @@ export default {
     return response;
   },
 };
+
+// The sitemap on meeplo.com.mx's own host, so Search Console accepts it and reports on it (it refuses a sitemap on
+// another host). The list itself is Meeplo-iOS's `sitemap` Edge Function, unchanged. Kept an hour at the edge; when
+// the function fails it answers 503, which tells Google to come back later (a 404 or an empty list would not).
+async function sitemap(request, env, ctx) {
+  const cache = caches.default;
+  const cacheKey = new Request(new URL(request.url).origin + SITEMAP_PATH, { method: "GET" });
+  let response = await cache.match(cacheKey);
+  if (!response) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), SITEMAP_TIMEOUT_MS);
+    let text = null;
+    try {
+      const answer = await fetch(env.SUPABASE_URL + "/functions/v1/sitemap/sitemap.txt", { signal: controller.signal });
+      const body = answer.ok ? await answer.text() : "";
+      if (body.startsWith("https://")) text = body;
+    } catch (error) {
+      text = null;
+    } finally {
+      clearTimeout(timer);
+    }
+    if (text === null) {
+      return new Response("Sitemap unavailable, try again later.\n", {
+        status: 503,
+        headers: { "content-type": "text/plain; charset=utf-8", "retry-after": "3600", "cache-control": "no-store" },
+      });
+    }
+    response = new Response(text, {
+      headers: {
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=" + SITEMAP_CACHE_SECONDS,
+      },
+    });
+    ctx.waitUntil(cache.put(cacheKey, response.clone()));
+  }
+  return request.method === "HEAD" ? new Response(null, { headers: response.headers }) : response;
+}
 
 // GitHub Pages' copy of the page. Conditional headers are dropped when the page is to be rewritten, or a 304
 // would leave a browser with its earlier, generic copy. ORIGIN points `wrangler dev` at the live site.
