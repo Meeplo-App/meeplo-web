@@ -66,7 +66,10 @@ and tested with the others. `404.html` keeps `noindex`; the store page (`/t/`) i
 (see its section).
 
 The sitemap is Meeplo-iOS's `sitemap` Edge Function, which lists every listing the page shows when a search engine
-asks; `robots.txt` names its production address (Google accepts a sitemap on another host that way). The owner's step is Google Search Console: verify `meeplo.com.mx`,
+asks. The Worker (section *Link previews*) serves it at `https://meeplo.com.mx/sitemap.txt`, the address submitted in
+Search Console, which refuses a sitemap on another host and so never reported on the function's own address (until
+2026-12-06 Search Console had no sitemap and Google knew 41 of 364 pages). `robots.txt` names both addresses; drop the
+function's line once Search Console reads the new one. The owner's step is Google Search Console: verify `meeplo.com.mx`,
 then inspect a listing's address with *URL Inspection* to see the page as Google rendered it.
 
 The production page talks to production, so it goes live only once migration 050 is promoted there.
@@ -200,7 +203,7 @@ A shared listing or store link shows its own photo, title and price in WhatsApp,
 (Meeplo-iOS, *Public Listing Page Proposal/Link Previews.md*). Those apps read the `og:` tags of the HTML and never run
 JavaScript, and GitHub Pages serves one static page for every `?id=`, so without this every preview is the mascot.
 
-- **How:** a Cloudflare Worker in front of GitHub Pages, on `meeplo.com.mx/l/*` and `meeplo.com.mx/t/*` only. It
+- **How:** a Cloudflare Worker in front of GitHub Pages, on `meeplo.com.mx/l/*` and `meeplo.com.mx/t/*` (plus the sitemap, below) only. It
   fetches the page from GitHub Pages, reads the listing (`browse_listing_page`) or the store (`browse_store_page`) with
   the publishable key, and rewrites `<title>`, `description`, `og:*`, `twitter:*`, `og:url` and the canonical link with
   `HTMLRewriter`. The words come from `listing-rules.js` and `store-rules.js`, so the preview, the page and Google
@@ -208,6 +211,8 @@ JavaScript, and GitHub Pages serves one static page for every `?id=`, so without
   Never the seller, their places or their distance.
 - **When anything fails** (an unknown, sold or hidden listing or store, a timeout of 1.5 s, an error) the page goes out
   exactly as GitHub Pages served it. Every visitor gets the same HTML; nothing depends on the user agent.
+- **Sitemap:** `meeplo.com.mx/sitemap.txt` is the `sitemap` Edge Function's list as it is, kept an hour at the edge.
+  If the function fails or takes over 10 s it answers 503 with `Retry-After`, so Google keeps the list it had.
 - **Old link forms:** `/l/<uuid>` and `/t/<slug>` get a 301 to their query form, the address 404.html's script sends a
   browser to. Today they answer 404, so a store's shared link or QR has no preview at all.
 - **Cache:** a rewritten page is kept 5 minutes at the edge; its `content-encoding` is dropped (the body is already
