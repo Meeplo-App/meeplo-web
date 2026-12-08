@@ -50,7 +50,7 @@ function route(pathname, search, listingRules, storeRules, guideRules) {
   return null;
 }
 
-// "noindex" for every answer under /j/ and /e/ while guide-rules.js says NOINDEX (until the legal texts 1.9 are
+// "noindex" for every answer under /j/ and /e/ while guide-rules.js says NOINDEX (until the legal texts 1.10 are
 // published), sent as the X-Robots-Tag header, which search engines read without running the page; null otherwise.
 function robotsTag(pathname, guideRules) {
   return guideRules && guideRules.NOINDEX && /^\/(j|e)(\/|$)/.test(pathname) ? "noindex" : null;
