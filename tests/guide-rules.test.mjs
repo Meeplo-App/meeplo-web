@@ -17,7 +17,7 @@ const mareas = {
   publisher_url: 'https://example.com/preventa-mareas', release_date: '2027-01-09', release_status: 'preorder',
 };
 
-test('the indexing switch is on until the legal texts 1.9 are published', () => {
+test('the indexing switch is on until the legal texts 1.10 are published', () => {
   assert.equal(rules.NOINDEX, true);
 });
 

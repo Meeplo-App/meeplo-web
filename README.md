@@ -211,7 +211,7 @@ the server reads it (lower case, `-` as `_`) when it fits `^[a-z0-9_]{0,32}$`, e
 publisher sends `o=ficha`. The canonical address, and the link the share button shares, drop every parameter:
 `https://meeplo.com.mx/j/?s=<slug>`, `https://meeplo.com.mx/e/?s=<slug>`.
 
-**Indexing — one switch.** `NOINDEX` at the top of `assets/guide-rules.js` is `true` **until the legal texts 1.9 are
+**Indexing — one switch.** `NOINDEX` at the top of `assets/guide-rules.js` is `true` **until the legal texts 1.10 are
 published** (design §9, A.3.8). While it is, both pages add `<meta name="robots" content="noindex">` in every state and
 the Worker sends `X-Robots-Tag: noindex` on every answer under `/j/` and `/e/`. To open them to search engines: set it to
 `false` (and update the test that pins it), `node --test`, merge, deploy the Worker again, and add `/j/` and `/e/` to

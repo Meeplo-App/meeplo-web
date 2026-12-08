@@ -85,7 +85,7 @@
     send("log_publisher_stat", rules.publisherStatBody(slug, metric, source));
   }
 
-  // Runs `then` once per browser session for `key` (sessionStorage, which the privacy notice 1.9 names); every load
+  // Runs `then` once per browser session for `key` (sessionStorage, which the privacy notice 1.10 names); every load
   // when the browser keeps no session storage.
   function once(key, then) {
     var seen = false;

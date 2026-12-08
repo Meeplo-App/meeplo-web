@@ -10,7 +10,7 @@
 
   // ==== INDEXING SWITCH ==========================================================================================
   // true: search engines must not index /j/ and /e/ — the pages add <meta name="robots" content="noindex"> and the
-  // Worker sends `X-Robots-Tag: noindex`. It stays true until the legal texts 1.9 are published (design §9, A.3.8).
+  // Worker sends `X-Robots-Tag: noindex`. It stays true until the legal texts 1.10 are published (design §9, A.3.8).
   // Then set it to false, run `node --test`, merge and deploy the Worker again (README, «Guides and publishers»).
   var NOINDEX = true;
   // ===============================================================================================================
