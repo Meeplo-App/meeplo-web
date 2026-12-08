@@ -1,0 +1,9 @@
+node_modules
+dist
+.wrangler
+.DS_Store
+*.local
+.vscode
+
+# Imágenes de referencia (material de diseño pesado, no necesario para build/deploy)
+referencia/imagenes/

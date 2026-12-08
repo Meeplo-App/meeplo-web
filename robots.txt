@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /campanas/
 
+Sitemap: https://meeplo.com.mx/sitemap.txt
 Sitemap: https://szulqqeyuxjqpynvggvy.supabase.co/functions/v1/sitemap/sitemap.txt

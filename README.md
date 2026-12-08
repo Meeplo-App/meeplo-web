@@ -5,6 +5,14 @@ and Android App Links), the public listing page, the public store page, the dire
 publisher pages. Plain HTML, CSS and JavaScript, no build step,
 deployed by GitHub Pages from `main`.
 
+## «¿Qué meeple eres?» — `/meeple/`
+
+A six-question quiz for Instagram (which of the 14 meeple colours you are, with funny board-game lines),
+born from the expo's «La pieza perdida» experience; the meeple's manual is at `/meeple/manual/`. Unlike the
+rest of the site it is built: the source (Vite + Preact) is in `campanas/que-meeple-eres/`, and `npm run build`
+there writes the compiled page to `meeple/`, which is what GitHub Pages serves — commit both together. Its own
+README has the details.
+
 ## The public listing page — `/l/?id=<uuid>`
 
 The link the app shares. With Meeplo installed it opens the app (the files in `.well-known/` make the
@@ -59,7 +67,10 @@ and tested with the others. `404.html` keeps `noindex`; the store page (`/t/`) i
 (see its section).
 
 The sitemap is Meeplo-iOS's `sitemap` Edge Function, which lists every listing the page shows when a search engine
-asks; `robots.txt` names its production address (Google accepts a sitemap on another host that way). The owner's step is Google Search Console: verify `meeplo.com.mx`,
+asks. The Worker (section *Link previews*) serves it at `https://meeplo.com.mx/sitemap.txt`, the address submitted in
+Search Console, which refuses a sitemap on another host and so never reported on the function's own address (until
+2026-12-06 Search Console had no sitemap and Google knew 41 of 364 pages). `robots.txt` names both addresses; drop the
+function's line once Search Console reads the new one. The owner's step is Google Search Console: verify `meeplo.com.mx`,
 then inspect a listing's address with *URL Inspection* to see the page as Google rendered it.
 
 The production page talks to production, so it goes live only once migration 050 is promoted there.
@@ -224,13 +235,28 @@ open "http://localhost:8080/j/?s=mareas-demo&env=local&port=54321&o=ig_prueba"
 **It goes live only once migration 092 is in production**: merging publishes both pages, and against a production
 without 092 every link shows the generic page.
 
+## Turning the email notices off — `/baja/?t=<token>`
+
+The link at the end of every email notice (Meeplo-iOS migration 101, the `send-email` Edge Function). The page
+does nothing on its own: mail scanners open links, so the emails stop only when the person presses
+**«Dejar de recibir estos correos»**, which posts the token to `send-email?t=<token>` (no key, no account). Four
+states: asking, done, an unknown token (404) and an incomplete link (no 48-character hex token). `noindex`, and no
+referrer leaves the page. Mail apps' one-click unsubscribe (the email's `List-Unsubscribe` header) goes straight to
+the function and never reaches this page.
+
+- `assets/unsubscribe-rules.js` — pure rules (the token, the function's address, the outcome). Tested by
+  `tests/unsubscribe-rules.test.mjs`.
+- `assets/unsubscribe.js` — the page. Production by default; `?env=staging` or `?env=local` only on localhost (the
+  function answers CORS for `https://meeplo.com.mx` and for `http://localhost` / `127.0.0.1`).
+- It talks to production, so it is merged before the flag `avisos_correo` opens there.
+
 ## Link previews — `worker/` (live since 2026-11-21)
 
 A shared listing or store link shows its own photo, title and price in WhatsApp, iMessage, Telegram, Facebook and X
 (Meeplo-iOS, *Public Listing Page Proposal/Link Previews.md*). Those apps read the `og:` tags of the HTML and never run
 JavaScript, and GitHub Pages serves one static page for every `?id=`, so without this every preview is the mascot.
 
-- **How:** a Cloudflare Worker in front of GitHub Pages, on `meeplo.com.mx/l/*` and `meeplo.com.mx/t/*` only. It
+- **How:** a Cloudflare Worker in front of GitHub Pages, on `meeplo.com.mx/l/*` and `meeplo.com.mx/t/*` (plus the sitemap and the game guides and publishers, below) only. It
   fetches the page from GitHub Pages, reads the listing (`browse_listing_page`) or the store (`browse_store_page`) with
   the publishable key, and rewrites `<title>`, `description`, `og:*`, `twitter:*`, `og:url` and the canonical link with
   `HTMLRewriter`. The words come from `listing-rules.js` and `store-rules.js`, so the preview, the page and Google
@@ -247,6 +273,8 @@ JavaScript, and GitHub Pages serves one static page for every `?id=`, so without
   listing's 640 px card, so publishers' photos should be uploaded reasonably small (WhatsApp may skip a large image).
 - **When anything fails** (an unknown, sold or hidden listing or store, a timeout of 1.5 s, an error) the page goes out
   exactly as GitHub Pages served it. Every visitor gets the same HTML; nothing depends on the user agent.
+- **Sitemap:** `meeplo.com.mx/sitemap.txt` is the `sitemap` Edge Function's list as it is, kept an hour at the edge.
+  If the function fails or takes over 10 s it answers 503 with `Retry-After`, so Google keeps the list it had.
 - **Old link forms:** `/l/<uuid>` and `/t/<slug>` get a 301 to their query form, the address 404.html's script sends a
   browser to. Today they answer 404, so a store's shared link or QR has no preview at all.
 - **Cache:** a rewritten page is kept 5 minutes at the edge; its `content-encoding` is dropped (the body is already

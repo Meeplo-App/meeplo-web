@@ -12,6 +12,7 @@ workers_dev = false
 routes = [
   { pattern = "meeplo.com.mx/l/*", zone_name = "meeplo.com.mx" },
   { pattern = "meeplo.com.mx/t/*", zone_name = "meeplo.com.mx" },
+  { pattern = "meeplo.com.mx/sitemap.txt", zone_name = "meeplo.com.mx" },
   { pattern = "meeplo.com.mx/j/*", zone_name = "meeplo.com.mx" },
   { pattern = "meeplo.com.mx/e/*", zone_name = "meeplo.com.mx" },
 ]
