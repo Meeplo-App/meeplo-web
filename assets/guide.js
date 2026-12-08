@@ -127,6 +127,9 @@
     var site = rules.safeURL(guide.publisher_url);
     if (guide.release_status === "preorder" && site) {
       box.appendChild(shell.linkOut("Preventa en el sitio de la editorial", site, "store preorder", counter("site_tap")));
+      // Whose preorder it is, under the link (legal texts 1.10, E5): the name goes in as text.
+      box.appendChild(shell.text("span", "preorder-note",
+                                 rules.preorderNote(guide.release_status, publisher && publisher.name)));
     }
     box.hidden = !box.children.length;
 

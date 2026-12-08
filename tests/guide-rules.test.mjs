@@ -118,6 +118,18 @@ test('«Preventa» and «Próximamente», with the release date only then', () =
   assert.equal(rules.releaseDateText('mañana', 'preorder'), null);
 });
 
+test('the preorder note says whose preorder it is, only while the preorder is open', () => {
+  assert.equal(rules.preorderNote('preorder', 'Editorial de Prueba'), 'La preventa es de Editorial de Prueba, no de Meeplo.');
+  assert.equal(rules.preorderNote('preorder', '  Editorial de Prueba '), 'La preventa es de Editorial de Prueba, no de Meeplo.');
+  assert.equal(rules.preorderNote('preorder', '   '), 'La preventa es de la editorial, no de Meeplo.');
+  assert.equal(rules.preorderNote('preorder', null), 'La preventa es de la editorial, no de Meeplo.');
+  assert.equal(rules.preorderNote('preorder', undefined), 'La preventa es de la editorial, no de Meeplo.');
+  assert.equal(rules.preorderNote('coming_soon', 'Editorial de Prueba'), null);
+  assert.equal(rules.preorderNote('released', 'Editorial de Prueba'), null);
+  assert.equal(rules.preorderNote(null, 'Editorial de Prueba'), null);
+  assert.equal(rules.preorderNote(undefined, null), null);
+});
+
 test('the facts, in the apps\' order, without empty ones', () => {
   assert.deepEqual(rules.guideFacts(mareas).map((f) => f.label), ['Jugadores', 'Duración', 'Edad', 'Dificultad', 'Se explica en']);
   assert.deepEqual(rules.guideFacts({ players: '2', duration: ' ', age: null }).map((f) => f.value), ['2']);

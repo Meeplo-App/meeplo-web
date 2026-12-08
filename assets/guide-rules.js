@@ -135,6 +135,15 @@
     return status === "preorder" ? "Preventa" : status === "coming_soon" ? "Próximamente" : null;
   }
 
+  // The line under the preorder link, so nobody takes Meeplo for the seller (legal texts 1.10, E5; the apps'
+  // preorderNote): «La preventa es de {nombre}, no de Meeplo.», «de la editorial» without a name. Null unless the
+  // game is in preorder. The page sets it as text, never as HTML.
+  function preorderNote(status, publisherName) {
+    if (status !== "preorder") return null;
+    var name = typeof publisherName === "string" ? publisherName.trim() : "";
+    return "La preventa es de " + (name || "la editorial") + ", no de Meeplo.";
+  }
+
   // «Sale el 9 de enero de 2027», only while the game is in preorder or still to come.
   function releaseDateText(date, status) {
     if (!releaseLabel(status) || typeof date !== "string") return null;
@@ -357,6 +366,7 @@
     publisherViewKey: publisherViewKey,
     releaseLabel: releaseLabel,
     releaseDateText: releaseDateText,
+    preorderNote: preorderNote,
     guideColor: guideColor,
     guideFacts: guideFacts,
     cardLine: cardLine,
