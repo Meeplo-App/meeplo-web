@@ -1,0 +1,74 @@
+/* Estilos propios del «Manual de tu meeplo». Reutiliza la mayoría de clases de la
+   experiencia (styles.css): .stage, .bob, .h1/.h2/.p/.fine, .grid5/.sw, .btn, .logo, .deco. */
+.mroot{position:relative;overflow:hidden;min-height:100vh;min-height:100dvh;width:100%;background:radial-gradient(120% 70% at 50% 0%,#6A24A3 0%,#4A0D6B 55%,#3A0957 100%)}
+.mwrap{position:relative;z-index:1;max-width:600px;margin:0 auto;padding:16px 20px 44px;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(44px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px}
+/* Secciones sin tarjeta: fluyen sobre el fondo morado de la página (el espaciado lo da .mwrap). */
+.msec{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;padding:6px 0}
+.mkind{margin:0;font-weight:800;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:#FFC62E}
+.mtrait{margin:0;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:21px;line-height:1.1;color:#FFFFFF;max-width:360px}
+/* Los meeplos del selector «cobran vida»: una sacudidita ocasional, escalonada por
+   su animation-delay (negativo) para que cada uno se mueva en su propio momento. */
+.sw-alive{display:block;transform-origin:50% 100%;animation:swWiggle 5s ease-in-out infinite}
+@keyframes swWiggle{0%,84%,100%{transform:none}88%{transform:translateY(-3px) rotate(-6deg)}91%{transform:translateY(-1px) rotate(5deg)}94%{transform:translateY(0) rotate(-3deg)}97%{transform:rotate(1deg)}}
+.mficha{transition:box-shadow .45s ease}
+.mroot .spot{transition:background .45s ease}
+.mdot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:middle;box-shadow:0 0 0 2px rgba(255,255,255,.3)}
+.mrow{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:left;margin-top:2px}
+.mchip{background:rgba(255,255,255,.08);border-radius:16px;padding:12px 14px;font-size:14px;font-weight:700;color:rgba(255,255,255,.88);line-height:1.35}
+.mchip b{display:block;font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#FFC62E;margin-bottom:3px}
+@media (min-width: 620px){
+  .mrow{max-width:460px}
+}
+
+/* Mini-barras de personalidad (se tiñen del color del meeplo y crecen al elegir) */
+.mstats{width:100%;max-width:360px;display:flex;flex-direction:column;gap:7px;margin-top:6px}
+.mstat{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:center}
+.mstat-l{font-size:12px;font-weight:800;color:rgba(255,255,255,.85);text-align:left}
+.mbar{height:12px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}
+.mbar i{display:block;height:100%;border-radius:6px;transform-origin:left;animation:grow .7s cubic-bezier(.3,1.4,.5,1) both}
+
+/* Cómo cuidarlo: cuadrícula de íconos */
+.caregrid{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.carecard{background:rgba(255,255,255,.08);border-radius:18px;padding:12px 6px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.careicon{font-size:30px;line-height:1;display:inline-block;transform-origin:50% 100%;animation:careWiggle 4.6s ease-in-out infinite}
+.carelabel{font-size:12px;font-weight:800;color:rgba(255,255,255,.88);text-align:center;line-height:1.2}
+@keyframes careWiggle{0%,86%,100%{transform:none}90%{transform:translateY(-3px) rotate(-8deg)}94%{transform:rotate(6deg)}97%{transform:rotate(-2deg)}}
+
+/* La historia en escenas animadas */
+.story{width:100%;display:flex;flex-direction:column;gap:16px;margin:4px 0 2px}
+.scene{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
+.scene + .scene::before{content:"";position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:3px;height:12px;background:repeating-linear-gradient(#FFC62E 0 3px,transparent 3px 7px)}
+.scene-cap{margin:0;font-weight:800;font-size:15px;color:#FFF3E3;max-width:300px;text-align:center;line-height:1.3}
+.sart{position:relative;width:210px;height:140px;margin:0 auto}
+
+/* 1 · Gran Caja */
+.s-crate{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);width:150px;z-index:2}
+.s-mini{position:absolute;width:42px;z-index:1}
+.sm-a{left:58px;top:30px;animation:bob 2.8s ease-in-out infinite}
+.sm-b{left:88px;top:20px;animation:bob 2.8s ease-in-out .5s infinite}
+.sm-c{left:118px;top:32px;animation:bob 2.8s ease-in-out 1s infinite}
+
+/* 2 · La gran rodada */
+.s-crate-tip{left:40%;bottom:8px;transform:translateX(-50%) rotate(-16deg)}
+.s-roll{position:absolute;width:38px;z-index:3;animation:roll 2.2s ease-in-out infinite}
+.sr-a{left:120px;top:62px}
+.sr-b{left:150px;top:42px;animation-delay:.4s}
+.sr-c{left:138px;top:84px;animation-delay:.8s}
+@keyframes roll{0%,100%{transform:translateY(0) rotate(-12deg)}50%{transform:translateY(-7px) rotate(14deg)}}
+
+/* 3 · Perdido */
+.s-lost3{position:absolute;left:54px;bottom:10px;width:50px;z-index:2;animation:bob 3.4s ease-in-out infinite}
+.s-q{position:absolute;left:92px;top:12px;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:26px;color:rgba(255,255,255,.5);z-index:2;animation:bob 2.6s ease-in-out infinite}
+.s-sign{position:absolute;right:24px;bottom:44px;background:#FFF3E3;color:#2A0A3D;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:13px;padding:5px 9px;border-radius:8px;box-shadow:0 4px 0 rgba(20,0,35,.3);z-index:3;animation:sway 3s ease-in-out infinite}
+.s-sign::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);width:3px;height:22px;background:#9B8A6B}
+@keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(3deg)}}
+
+/* 4 · ¡Me encontraste! */
+.s-found{position:absolute;left:72px;bottom:8px;width:66px;z-index:2;animation:hop 1.2s cubic-bezier(.3,1.6,.5,1) infinite}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}60%{transform:translateY(0)}}
+.s-heart{position:absolute;left:120px;top:8px;width:26px;height:26px;z-index:3;animation:floatUp 1.8s ease-in-out infinite}
+@keyframes floatUp{0%{transform:translateY(10px) scale(.7);opacity:0}30%{opacity:1}100%{transform:translateY(-18px) scale(1);opacity:0}}
+
+/* 5 · Nueva mesa */
+.s-table{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:160px;z-index:1}
+.s-ontable{position:absolute;left:81px;bottom:62px;width:48px;z-index:2;animation:bob 2.8s ease-in-out infinite}
