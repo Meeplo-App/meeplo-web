@@ -42,35 +42,38 @@
 
     <!-- The publisher, filled by assets/publisher.js. No chat and no reviews (decided 2026-11-29). -->
     <article id="publisher" class="shop" hidden aria-labelledby="name">
-      <div id="cover" class="cover style-board">
+      <!-- As the iPhone draws it: white text on the cover's shade (dark on a light colour with no
+           photo), the founder's seal above the
+           logo and the name, «Editorial» under the name and «Editorial verificada» only when it is. -->
+      <div id="cover" class="cover style-board publisher-cover">
+        <p id="founder" class="founder-seal" hidden><span aria-hidden="true">✦ </span>EDITORIAL FUNDADORA</p>
         <div class="identity">
           <span id="logo-box" class="logo"><img id="logo" alt="" width="84" height="84" hidden><span id="logo-fallback" aria-hidden="true"></span></span>
           <div>
             <h1 id="name"></h1>
+            <p class="kind">Editorial</p>
             <p id="verified" class="verified" hidden><svg class="seal" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.6l2.3 2 3-.4 1 2.9 2.7 1.4-.6 3 1.9 2.4-1.9 2.4.6 3-2.7 1.4-1 2.9-3-.4-2.3 2-2.3-2-3 .4-1-2.9-2.7-1.4.6-3L1.7 12l1.9-2.4-.6-3 2.7-1.4 1-2.9 3 .4z"/><path d="M8 12.3l2.6 2.6L16.3 9" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Editorial verificada</span></p>
-            <p id="founder" class="founder" hidden>Editorial fundadora</p>
           </div>
         </div>
         <p id="description" class="about"></p>
+        <!-- Its ways to reach it, then the app and «Compartir»: the first filled in its colour, the rest with a border. -->
         <div class="cover-actions">
-          <button class="store" type="button" data-needs-app="publisher">Ver la editorial en la app</button>
+          <div id="links" class="cover-links" role="group" aria-label="Contacto"></div>
+          <button id="open-in-app" class="store" type="button" data-needs-app="publisher">Ver la editorial en la app</button>
           <button id="share" class="share" type="button">Compartir</button>
           <span id="share-done" class="share-done" role="status"></span>
         </div>
       </div>
 
-      <section class="visit" aria-label="Contacto">
+      <section class="visit" aria-label="Datos">
         <dl id="facts" class="facts" hidden>
           <dt>Ciudad</dt><dd id="city"></dd>
         </dl>
-        <div id="links" class="links"></div>
       </section>
 
-      <section class="block" aria-labelledby="games-title">
-        <h2 id="games-title" class="block-title">Sus juegos</h2>
-        <ul id="guides" class="guide-cards wide"></ul>
-        <p id="guides-empty" class="empty" hidden>Pronto verás aquí sus juegos.</p>
-      </section>
+      <!-- «En preventa», «Próximamente» and «Sus juegos», filled by assets/publisher.js; none empty, and nothing at all
+           without guides, as in the apps. -->
+      <div id="sections"></div>
     </article>
 
     <!-- Not available: unknown, not public -->

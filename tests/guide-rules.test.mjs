@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 const rules = require('../assets/guide-rules.js');
 const listingRules = require('../assets/listing-rules.js');
@@ -117,6 +118,18 @@ test('«Preventa» and «Próximamente», with the release date only then', () =
   assert.equal(rules.releaseDateText('mañana', 'preorder'), null);
 });
 
+test('the preorder note says whose preorder it is, only while the preorder is open', () => {
+  assert.equal(rules.preorderNote('preorder', 'Editorial de Prueba'), 'La preventa es de Editorial de Prueba, no de Meeplo.');
+  assert.equal(rules.preorderNote('preorder', '  Editorial de Prueba '), 'La preventa es de Editorial de Prueba, no de Meeplo.');
+  assert.equal(rules.preorderNote('preorder', '   '), 'La preventa es de la editorial, no de Meeplo.');
+  assert.equal(rules.preorderNote('preorder', null), 'La preventa es de la editorial, no de Meeplo.');
+  assert.equal(rules.preorderNote('preorder', undefined), 'La preventa es de la editorial, no de Meeplo.');
+  assert.equal(rules.preorderNote('coming_soon', 'Editorial de Prueba'), null);
+  assert.equal(rules.preorderNote('released', 'Editorial de Prueba'), null);
+  assert.equal(rules.preorderNote(null, 'Editorial de Prueba'), null);
+  assert.equal(rules.preorderNote(undefined, null), null);
+});
+
 test('the facts, in the apps\' order, without empty ones', () => {
   assert.deepEqual(rules.guideFacts(mareas).map((f) => f.label), ['Jugadores', 'Duración', 'Edad', 'Dificultad', 'Se explica en']);
   assert.deepEqual(rules.guideFacts({ players: '2', duration: ' ', age: null }).map((f) => f.value), ['2']);
@@ -170,4 +183,101 @@ test('titles and descriptions for search engines and previews', () => {
     'Los juegos de X en Meeplo: de qué van, cómo se juegan y dónde conseguirlos.');
   assert.equal(rules.imageType('p/logo.PNG'), 'image/png');
   assert.equal(rules.imageType('p/foto.jpg'), 'image/jpeg');
+});
+
+// ---- A publisher's page: colour, cover, sections and contact (Task 12) ----
+
+test('the brand colour reaches the page; without a valid one, Meeplo\'s purple', () => {
+  assert.equal(rules.publisherBrandColor({ brand_color: '#2A6B4F' }), '#2A6B4F');
+  assert.equal(rules.publisherBrandColor({ brand_color: '#2a6b4f' }), '#2A6B4F');
+  for (const bad of [undefined, null, '', 'red', '#FFF', '2A6B4F', '#2A6B4FZ']) {
+    assert.equal(rules.publisherBrandColor({ brand_color: bad }), '#4A44C6', String(bad));
+  }
+  assert.equal(rules.publisherBrandColor({}), '#4A44C6', 'production still lacks 093');
+  assert.equal(rules.publisherBrandColor(null), '#4A44C6');
+});
+
+test('text over the brand colour is dark when its relative luminance is above 0.179, white otherwise', () => {
+  assert.equal(rules.brandTextIsDark('#FFFFFF'), true);
+  assert.equal(rules.brandTextIsDark('#F1C24B'), true);
+  assert.equal(rules.brandTextIsDark('#4A44C6'), false);
+  assert.equal(rules.brandTextIsDark('#2A6B4F'), false);
+  assert.equal(rules.brandTextIsDark('#000000'), false);
+  assert.equal(rules.brandTextIsDark('nonsense'), false);
+});
+
+test('the cover photo needs a path; its focus is 0 to 1 and defaults to the middle', () => {
+  assert.equal(rules.publisherCoverPath({ cover_photo_path: 'p/cover.jpg' }), 'p/cover.jpg');
+  assert.equal(rules.publisherCoverPath({ cover_photo_path: '' }), null);
+  assert.equal(rules.publisherCoverPath({}), null);
+  assert.equal(rules.publisherCoverFocus({ cover_photo_focus: 0.25 }), 0.25);
+  assert.equal(rules.publisherCoverFocus({ cover_photo_focus: 7 }), 1);
+  assert.equal(rules.publisherCoverFocus({ cover_photo_focus: -1 }), 0);
+  assert.equal(rules.publisherCoverFocus({}), 0.5);
+  assert.equal(rules.publisherCoverFocus({ cover_photo_focus: 'x' }), 0.5);
+});
+
+test('sections: preorder, coming soon, then the rest, never empty, each in its input order', () => {
+  const g = (slug, release_status) => ({ slug, release_status });
+  const sections = rules.publisherSections([g('a'), g('b', 'coming_soon'), g('c', 'preorder'), g('d', 'released'), g('e', 'preorder'), g('f', null)]);
+  assert.deepEqual(sections.map((s) => [s.id, s.title, s.guides.map((x) => x.slug)]), [
+    ['preorder', 'En preventa', ['c', 'e']],
+    ['coming_soon', 'Próximamente', ['b']],
+    ['rest', 'Sus juegos', ['a', 'd', 'f']],
+  ]);
+  assert.deepEqual(rules.publisherSections([g('a')]).map((s) => s.id), ['rest']);
+  assert.deepEqual(rules.publisherSections([g('a', 'coming_soon')]).map((s) => s.id), ['coming_soon']);
+  assert.deepEqual(rules.publisherSections([]), []);
+  assert.deepEqual(rules.publisherSections(null), []);
+});
+
+test('contact buttons: Instagram, Sitio web, Correo, only those present', () => {
+  const all = rules.publisherContacts({ instagram: 'editorialx', website: 'https://ex.com', contact_email: 'hola@ex.com' });
+  assert.deepEqual(all.map((c) => [c.kind, c.label, c.href]), [
+    ['instagram', 'Instagram', 'https://instagram.com/editorialx'],
+    ['site', 'Sitio web', 'https://ex.com'],
+    ['email', 'Correo', 'mailto:hola@ex.com'],
+  ]);
+  assert.deepEqual(rules.publisherContacts({ website: 'https://ex.com' }).map((c) => c.kind), ['site']);
+  assert.deepEqual(rules.publisherContacts({ website: 'http://ex.com', contact_email: ' ' }), []);
+  assert.deepEqual(rules.publisherContacts({}), []);
+});
+
+test('a malicious cover path or e-mail is dropped, never reaching a CSS url() or a mailto', () => {
+  for (const bad of ['a")b.jpg', 'a)b.jpg', 'a\\b.jpg', 'a\nb.jpg', '../x.jpg', 'p/../x.jpg', 'a b.jpg', "a'b.jpg"]) {
+    assert.equal(rules.publisherCoverPath({ cover_photo_path: bad }), null, JSON.stringify(bad));
+  }
+  assert.equal(rules.publisherCoverPath({ cover_photo_path: 'p/a-b_c.1.jpg' }), 'p/a-b_c.1.jpg');
+  assert.equal(rules.publisherPhotoURL(API, 'p/a b.jpg'), `${API}/storage/v1/object/public/publisher-photos/p/a%20b.jpg`);
+  for (const bad of ['a@b.com?bcc=x@y.com', 'a@b.com&body=hi', 'a b@c.com', 'a@b.com\nBcc: x@y.com', 'a@b', 'a@b.com#x', '@b.com']) {
+    assert.deepEqual(rules.publisherContacts({ contact_email: bad }), [], JSON.stringify(bad));
+  }
+  assert.equal(rules.publisherContacts({ contact_email: ' hola@ex.com ' })[0].href, 'mailto:hola@ex.com');
+});
+
+test('the cover\'s buttons: its contacts, then the app and «Compartir»; only the first filled', () => {
+  const all = rules.publisherCoverButtons({ instagram: 'editorialx', website: 'https://ex.com', contact_email: 'hola@ex.com' });
+  assert.deepEqual(all.map((b) => b.kind), ['instagram', 'site', 'email', 'app', 'share']);
+  assert.deepEqual(all.map((b) => b.filled), [true, false, false, false, false]);
+  const none = rules.publisherCoverButtons({});
+  assert.deepEqual(none.map((b) => [b.kind, b.filled]), [['app', true], ['share', false]]);
+  assert.deepEqual(rules.publisherCoverButtons(null).map((b) => b.kind), ['app', 'share']);
+});
+
+test('/e/ reads as the iPhone: founder seal above the name, «Editorial» under it, white text, no empty-state text', () => {
+  const html = readFileSync(new URL('../e/index.html', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../assets/guide.css', import.meta.url), 'utf8');
+  const script = readFileSync(new URL('../assets/publisher.js', import.meta.url), 'utf8');
+  assert.ok(html.indexOf('id="founder"') < html.indexOf('id="name"'), 'the founder seal comes before the name');
+  assert.match(html, /✦ <\/span>EDITORIAL FUNDADORA/);
+  assert.doesNotMatch(html, /<p[^>]*id="founder"[^>]*aria-label/, 'no aria-label on a paragraph');
+  assert.match(html, /id="links"[^>]*role="group"/, 'the contact group has a role that takes a name');
+  assert.match(script, /aria-label", contact\.label \+ " de "/, 'every contact button names the publisher');
+  assert.ok(html.indexOf('class="kind">Editorial<') > html.indexOf('id="name"'), '«Editorial» under the name');
+  assert.ok(html.indexOf('class="kind">Editorial<') < html.indexOf('id="verified"'), 'and «Editorial verificada» after it');
+  assert.doesNotMatch(html, /Pronto verás aquí sus juegos/);
+  assert.doesNotMatch(script, /guides-empty/);
+  assert.doesNotMatch(css, /\.cover\.light/, 'no dark text over light colours');
+  assert.doesNotMatch(script, /classList\.toggle\("light"/);
+  assert.ok(html.indexOf('id="links"') < html.indexOf('id="open-in-app"'), 'its contacts come first');
 });
