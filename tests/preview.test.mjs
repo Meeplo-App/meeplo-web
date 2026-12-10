@@ -5,6 +5,7 @@ const require = createRequire(import.meta.url);
 const preview = require('../worker/preview.js');
 const listingRules = require('../assets/listing-rules.js');
 const storeRules = require('../assets/store-rules.js');
+const guideRules = require('../assets/guide-rules.js');
 
 const API = 'https://szulqqeyuxjqpynvggvy.supabase.co';
 const UUID = '0b6f3c1e-5d2a-4f7b-9c8e-1a2b3c4d5e6f';
@@ -96,4 +97,81 @@ test('headEdits changes every preview tag and drops the mascot size only when a 
 
 test('appended tags escape what they carry', () => {
   assert.equal(preview.escapeAttribute('a"b<c>&d'), 'a&quot;b&lt;c&gt;&amp;d');
+});
+
+// ---- Game guides and publishers (P164) ----------------------------------------------------------------------------
+
+const routeAll = (path, search) => preview.route(path, search, listingRules, storeRules, guideRules);
+
+const guide = {
+  slug: 'mareas-demo', name: 'Mareas', hook: 'Sube y baja con la luna.', players: '1 a 5', duration: '45 min', age: '10+',
+  summary: 'Un juego de losetas.', release_status: 'preorder',
+  publisher: { slug: 'editorial-de-prueba', name: 'Editorial de Prueba', is_verified: true, logo_path: 'p/logo.png' },
+  photos: [{ path: 'p/mareas-1.jpg', credit: 'Foto: Editorial de Prueba' }, { path: 'p/mareas-2.jpg', credit: 'Foto: Editorial de Prueba' }],
+  cover: { listing_id: UUID, photo_path: 'u/l/front-card.jpg', price_amount: 450, price_currency: 'MXN' },
+  listings: [{ listing_id: UUID, title: 'Mareas', cover_photo_path: 'u/l/front-card.jpg' }],
+};
+const publisher = {
+  slug: 'editorial-de-prueba', name: 'Editorial de Prueba', description: 'Juegos de mesa de prueba.', logo_path: 'p/logo.png',
+  guides: [{ slug: 'mareas-demo', cover_photo_path: 'u/l/front-card.jpg', official_photo_path: 'p/mareas-1.jpg' }],
+};
+
+test('route reads a guide and a publisher, and only with valid slugs', () => {
+  assert.deepEqual(routeAll('/j/', '?s=Mareas-Demo&o=ig_editorialx'), { kind: 'guide', slug: 'mareas-demo' });
+  assert.deepEqual(routeAll('/e/', '?s=editorial-de-prueba'), { kind: 'publisher', slug: 'editorial-de-prueba' });
+  assert.equal(routeAll('/j/', ''), null);
+  assert.equal(routeAll('/e/', '?s=ab'), null);
+  assert.equal(routeAll('/j/mareas-demo', ''), null);
+  assert.equal(route('/j/', '?s=mareas-demo'), null, 'without the guide rules the Worker leaves /j/ alone');
+  assert.deepEqual(routeAll('/t/', '?s=dados-meeples'), { kind: 'store', slug: 'dados-meeples' });
+});
+
+test('every answer under /j/ and /e/ is noindex while the switch is on, and nothing else', () => {
+  for (const path of ['/j/', '/j/index.html', '/e/', '/j']) assert.equal(preview.robotsTag(path, guideRules), 'noindex', path);
+  for (const path of ['/l/', '/t/', '/', '/jugar/', '/editoriales/']) assert.equal(preview.robotsTag(path, guideRules), null, path);
+  assert.equal(preview.robotsTag('/j/', { ...guideRules, NOINDEX: false }), null);
+});
+
+test('a guide previews its first official photo, with the credit in its description', () => {
+  const tags = preview.guideTags(guide, 'mareas-demo', guideRules, API);
+  assert.equal(tags.title, 'Mareas · Editorial de Prueba · Meeplo');
+  assert.equal(tags.description, guideRules.guideDescription(guide));
+  assert.equal(tags.url, 'https://meeplo.com.mx/j/?s=mareas-demo');
+  assert.equal(tags.image, `${API}/storage/v1/object/public/publisher-photos/p/mareas-1.jpg`);
+  assert.equal(tags.imageType, 'image/jpeg');
+  assert.equal(tags.imageAlt, 'Foto de Mareas. Foto: Editorial de Prueba');
+  assert.equal(tags.large, true);
+});
+
+test('a guide without official photos previews Meeplo\'s image, unless the switch asks for the listing\'s photo', () => {
+  assert.equal(preview.GUIDE_PREVIEW_LISTING_PHOTO, false, 'the owner chose Meeplo\'s image (2026-11-30)');
+  const bare = { ...guide, photos: [] };
+  const mascot = preview.guideTags(bare, 'mareas-demo', guideRules, API);
+  assert.equal(mascot.image, preview.MASCOT);
+  assert.equal(mascot.large, false);
+  assert.deepEqual(preview.headEdits(mascot).remove, []);
+  const withListing = preview.guideTags(bare, 'mareas-demo', guideRules, API, true);
+  assert.equal(withListing.image, `${API}/storage/v1/object/public/listing-photos/u/l/front-card.jpg`);
+  assert.equal(withListing.imageAlt, 'Foto de un anuncio de Mareas');
+  const neither = preview.guideTags({ ...bare, cover: null }, 'mareas-demo', guideRules, API, true);
+  assert.equal(neither.image, preview.MASCOT);
+  // An official photo without its credit is never used.
+  const noCredit = preview.guideTags({ ...guide, photos: [{ path: 'p/x.jpg', credit: '' }] }, 'mareas-demo', guideRules, API);
+  assert.equal(noCredit.image, preview.MASCOT);
+  assert.equal(preview.guideTags({}, 'mareas-demo', guideRules, API), null);
+  assert.equal(preview.guideTags(null, 'mareas-demo', guideRules, API), null);
+});
+
+test('a publisher previews its logo, else Meeplo\'s image, never a listing\'s photo', () => {
+  const tags = preview.publisherTags(publisher, 'editorial-de-prueba', guideRules, API);
+  assert.equal(tags.title, 'Editorial de Prueba · Editorial de juegos de mesa · Meeplo');
+  assert.equal(tags.description, 'Juegos de mesa de prueba.');
+  assert.equal(tags.url, 'https://meeplo.com.mx/e/?s=editorial-de-prueba');
+  assert.equal(tags.image, `${API}/storage/v1/object/public/publisher-photos/p/logo.png`);
+  assert.equal(tags.imageType, 'image/png');
+  assert.equal(tags.large, false);
+  const bare = preview.publisherTags({ ...publisher, logo_path: null }, 'editorial-de-prueba', guideRules, API);
+  assert.equal(bare.image, preview.MASCOT);
+  assert.ok(!JSON.stringify(preview.headEdits(bare)).includes('listing-photos'));
+  assert.equal(preview.publisherTags({}, 'editorial-de-prueba', guideRules, API), null);
 });

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Not indexable while assets/guide-rules.js says NOINDEX (until the legal texts 1.10 are published). -->
+  <title>Una ficha de juego en Meeplo</title>
+  <meta name="description" content="De qué va un juego de mesa, cómo se juega y dónde conseguirlo, en Meeplo.">
+  <meta name="apple-itunes-app" content="app-id=6824672527">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Meeplo">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:title" content="Mira esta ficha de juego en Meeplo">
+  <meta property="og:description" content="De qué va un juego de mesa, cómo se juega y dónde conseguirlo, en Meeplo.">
+  <meta property="og:image" content="https://meeplo.com.mx/assets/meeplo.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="228">
+  <meta property="og:image:height" content="228">
+  <meta property="og:image:alt" content="La mascota amarilla de Meeplo sobre un fondo morado">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Mira esta ficha de juego en Meeplo">
+  <meta name="twitter:description" content="De qué va un juego de mesa, cómo se juega y dónde conseguirlo, en Meeplo.">
+  <meta name="twitter:image" content="https://meeplo.com.mx/assets/meeplo.png">
+  <meta name="twitter:image:alt" content="La mascota amarilla de Meeplo sobre un fondo morado">
+  <meta name="theme-color" content="#fbfaf6">
+  <link rel="icon" href="/assets/meeplo.png" type="image/png">
+  <link rel="stylesheet" href="/assets/listing.css">
+  <link rel="stylesheet" href="/assets/store.css">
+  <link rel="stylesheet" href="/assets/guide.css">
+  <script src="/assets/listing-rules.js" defer></script>
+  <script src="/assets/guide-rules.js" defer></script>
+  <script src="/assets/guide-shell.js" defer></script>
+  <script src="/assets/guide.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header>
+    <a class="brand" href="/" aria-label="Meeplo, inicio"><img src="/assets/meeplo.png" width="42" height="42" alt=""><span>meeplo</span></a>
+    <a class="support" href="/soporte/">¿Necesitas ayuda? <span aria-hidden="true">↗</span></a>
+  </header>
+  <main id="contenido" tabindex="-1">
+
+    <!-- The guide, filled by assets/guide.js -->
+    <article id="guide" class="guide" hidden aria-labelledby="name">
+      <ul id="photos" class="photos guide-photos" aria-label="Fotos oficiales" hidden></ul>
+      <a id="cover" class="guide-cover" hidden><img id="cover-img" alt=""><span id="cover-caption" class="caption"></span></a>
+
+      <div id="hero" class="guide-hero">
+        <div class="hero-top">
+          <div>
+            <p class="eyebrow">FICHA MEEPLO</p>
+            <ul id="badges" class="badges" hidden></ul>
+            <h1 id="name"></h1>
+            <p id="by" class="by" hidden>por <a id="publisher-link"></a><svg id="publisher-seal" class="seal" viewBox="0 0 24 24" role="img" aria-label="Editorial verificada" hidden><path fill="currentColor" d="M12 1.6l2.3 2 3-.4 1 2.9 2.7 1.4-.6 3 1.9 2.4-1.9 2.4.6 3-2.7 1.4-1 2.9-3-.4-2.3 2-2.3-2-3 .4-1-2.9-2.7-1.4.6-3L1.7 12l1.9-2.4-.6-3 2.7-1.4 1-2.9 3 .4z"/><path d="M8 12.3l2.6 2.6L16.3 9" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+          </div>
+          <span id="motif" class="motif" aria-hidden="true"></span>
+        </div>
+        <p id="hook" class="hook"></p>
+        <p id="release-date" class="release" hidden></p>
+        <p id="credit" class="credit"></p>
+        <p id="award" class="credit" hidden></p>
+        <div class="hero-actions">
+          <span id="preorder-box" hidden></span>
+          <button class="store" type="button" data-needs-app="guide">Ver la ficha en la app</button>
+          <button id="share" class="share" type="button">Compartir</button>
+          <span id="share-done" class="share-done" role="status"></span>
+        </div>
+      </div>
+
+      <dl id="facts" class="guide-facts"></dl>
+      <p id="language" class="language" hidden></p>
+
+      <section class="block" aria-labelledby="summary-title">
+        <h2 id="summary-title" class="block-title">En pocas palabras</h2>
+        <p id="summary" class="summary"></p>
+      </section>
+
+      <section id="steps-block" class="block" aria-labelledby="steps-title">
+        <h2 id="steps-title" class="block-title">Cómo se juega</h2>
+        <ol id="steps" class="guide-steps"></ol>
+      </section>
+
+      <section id="why-block" class="block" aria-labelledby="why-title">
+        <h2 id="why-title" class="block-title">Por qué engancha</h2>
+        <ul id="why" class="guide-bullets"></ul>
+      </section>
+
+      <section id="ideal-block" class="block" aria-labelledby="ideal-title">
+        <h2 id="ideal-title" class="block-title">Ideal para</h2>
+        <ul id="ideal" class="place-facts"></ul>
+      </section>
+
+      <section id="rules-block" class="block" aria-labelledby="rules-title" hidden>
+        <h2 id="rules-title" class="block-title">Reglas</h2>
+        <div id="rules-links" class="guide-links"></div>
+        <p class="empty">Se abren fuera de Meeplo.</p>
+      </section>
+
+      <section id="check-block" class="block" aria-labelledby="check-title" hidden>
+        <h2 id="check-title" class="block-title">Si lo compras usado, revisa</h2>
+        <ul id="check" class="guide-bullets"></ul>
+        <p class="empty">Según la editorial</p>
+      </section>
+
+      <section id="where-block" class="block" aria-labelledby="where-title">
+        <h2 id="where-title" class="block-title">Dónde conseguirlo</h2>
+        <p id="price" class="guide-price" hidden></p>
+        <ul id="listings" class="guide-listings"></ul>
+        <p id="listings-empty" class="empty" hidden>Nadie lo vende todavía. Agrégalo a tus deseos en la app y te avisamos cuando alguien lo publique cerca de ti.</p>
+        <div class="where-actions">
+          <a id="all-listings" class="store" hidden></a>
+          <button id="wish" class="more" type="button" data-needs-app="wish" hidden>Agregar a deseos</button>
+        </div>
+      </section>
+
+      <section id="site-block" class="block" hidden aria-label="La editorial">
+        <div id="site-links" class="guide-links"></div>
+      </section>
+
+      <section id="next-block" class="block" aria-labelledby="next-title" hidden>
+        <h2 id="next-title" class="block-title">Si te gustó, prueba</h2>
+        <ul id="next" class="guide-cards"></ul>
+      </section>
+
+      <p class="footnote">Ficha de Meeplo con datos de la editorial.</p>
+    </article>
+
+    <!-- Not available: unknown, not shown today, a publisher that is not public -->
+    <section id="unavailable" class="unavailable" hidden aria-labelledby="unavailable-title">
+      <p class="eyebrow">JUEGOS DE MESA · CERCA DE TI</p>
+      <h1 id="unavailable-title">Esta ficha ya no está disponible.</h1>
+      <p class="lead" style="margin: 0 auto 28px">En Meeplo encuentras juegos de mesa cerca de ti. Descarga la app y sigue buscando.</p>
+      <div class="stores" data-stores aria-label="Descargar Meeplo"></div>
+    </section>
+
+    <!-- No slug, or the request failed: the generic page -->
+    <section id="generic" class="hero" hidden aria-labelledby="generic-title">
+      <div>
+        <p class="eyebrow">JUEGOS DE MESA · CERCA DE TI</p>
+        <h1 id="generic-title">Un juego puede<br>tener muchas<br><span>próximas partidas.</span></h1>
+        <p class="lead">Esta ficha se ve en Meeplo. Entra a la app para conocer el juego y ver quién lo vende.</p>
+        <div class="stores" data-stores aria-label="Descargar Meeplo"></div>
+        <p class="existing"><strong>¿Ya tienes Meeplo?</strong>Abre el enlace original desde WhatsApp o Mensajes en tu teléfono. Si no se abre la app, comprueba que tengas la última versión.</p>
+      </div>
+      <div class="art" aria-label="La mascota amarilla de Meeplo. Que siga el juego.">
+        <span class="token" aria-hidden="true"></span>
+        <img class="mascot" src="/assets/meeplo.png" width="180" height="180" alt="">
+        <p class="art-title">Que siga<br>el juego.</p>
+        <p class="art-label">COMPRA · VENDE · ENCUÉNTRATE</p>
+        <span class="die" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </div>
+    </section>
+
+    <p class="more-places"><a href="/buscar/">Ver más juegos en venta <span aria-hidden="true">→</span></a></p>
+
+    <section class="steps" aria-label="Cómo funciona Meeplo">
+      <div class="step"><span class="number" aria-hidden="true">01</span><div><h2>Descubre.</h2><p>Conoce juegos nuevos y cómo se juegan.</p></div></div>
+      <div class="step"><span class="number" aria-hidden="true">02</span><div><h2>Encuentra.</h2><p>Mira quién lo vende cerca de ti.</p></div></div>
+      <div class="step"><span class="number" aria-hidden="true">03</span><div><h2>Juega.</h2><p>Conversa con quien vende y acuerden la entrega.</p></div></div>
+    </section>
+  </main>
+  <footer>
+    <p>Meeplo · Más partidas. Nuevas historias.<br>iOS y Android · México · 18+</p>
+    <nav aria-label="Información legal"><a href="/buscar/">Buscar</a><a href="/privacidad/">Privacidad</a><a href="/terminos/">Términos</a><a href="/soporte/">Soporte</a></nav>
+  </footer>
+
+  <div id="banner" class="banner" hidden role="region" aria-label="Descargar Meeplo">
+    <div class="inner">
+      <img src="/assets/meeplo.png" width="40" height="40" alt="">
+      <p class="text"><strong>Consigue Meeplo</strong>Para guardar el juego y ver quién lo vende.</p>
+      <div class="stores" data-stores data-compact></div>
+      <button class="close" type="button" aria-label="Cerrar">×</button>
+    </div>
+  </div>
+
+  <dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
+    <h2 id="sheet-title">Necesitas la app</h2>
+    <p id="sheet-reason"></p>
+    <div class="stores" data-stores></div>
+    <button id="open-app" class="store secondary" type="button" hidden>Abrir en la app</button>
+    <button class="later" type="button">Ahora no</button>
+  </dialog>
+</body>
+</html>
