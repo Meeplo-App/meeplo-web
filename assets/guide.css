@@ -28,6 +28,9 @@
 .hero-actions > span { display: contents; }
 .store.preorder { background: var(--plum); }
 .store.preorder:hover { background: #4a1a5c; }
+/* The preorder link with whose preorder it is under it (legal texts 1.10, E5) */
+.hero-actions > .preorder-box { display: inline-flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.preorder-note { display: block; color: var(--muted); font-size: 13px; line-height: 1.4; text-align: center; }
 .share { min-height: 52px; padding: 12px 18px; border-radius: 13px; border: 1px solid var(--line); background: var(--card); color: var(--purple); font: inherit; font-weight: 650; cursor: pointer; }
 .share-done { font-size: 14px; color: var(--muted); }
 
@@ -84,10 +87,34 @@
 .guide-card .line.strong { color: var(--ink); font-weight: 650; }
 .guide-card .hook-line { font-size: 15px; line-height: 1.45; }
 
-/* The publisher's cover, on store.css's */
-.cover .share { border-color: transparent; }
-.cover .share-done { align-self: center; color: #fff; font-size: 14px; }
-.founder { justify-self: start; display: inline-block; margin: 8px 0 0; padding: 3px 12px; border-radius: 999px; background: #ffffff2e; font-size: 13px; font-weight: 650; }
+/* The publisher's cover, on store.css's, as the iPhone draws it: white text over a photo or a colour
+   that needs it, kept readable by the shade at the cover's bottom (the apps' black at 35 %) and a
+   soft shadow; the first button filled in the brand colour, the
+   rest with a white border. */
+.publisher-cover { --on-brand: #fff; text-shadow: 0 1px 3px #00000059; }
+.publisher-cover::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, transparent 45%, #00000059); }
+.publisher-cover .kind { margin: 4px 0 0; font-size: 16px; font-weight: 600; }
+.founder-seal { justify-self: start; margin: 0; padding: 4px 12px; border-radius: 999px; background: #00000073; color: #f1c24b; font-size: 12px; font-weight: 750; letter-spacing: 1.2px; text-shadow: none; }
+.publisher-cover .cover-actions { align-items: center; }
+.cover-links { display: contents; }
+.publisher-cover .cover-actions a, .publisher-cover .cover-actions button.store, .publisher-cover .cover-actions button.share { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 18px; border-radius: 13px; border: 1.5px solid #ffffffcc; background: transparent; color: #fff; font: inherit; font-size: 16px; font-weight: 650; text-decoration: none; text-shadow: none; cursor: pointer; }
+.publisher-cover .cover-actions a:hover, .publisher-cover .cover-actions button.store:hover, .publisher-cover .cover-actions button.share:hover { background: #ffffff24; }
+/* :is(a, button) outweighs the bordered rules above, whichever element the first button is. */
+.publisher-cover .cover-actions :is(a, button).filled, .publisher-cover .cover-actions :is(a, button).filled:hover { border-color: var(--brand); background: var(--brand); color: var(--on-brand); box-shadow: 0 1px 4px #00000040; }
+.publisher-cover .cover-actions :is(a, button).filled:hover { filter: brightness(1.08); }
+.publisher-cover .cover-actions a:focus-visible, .publisher-cover .cover-actions button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.publisher-cover .share-done { align-self: center; color: #fff; font-size: 14px; }
+/* A light colour with no photo: dark text and borders, no shadow and no shade
+   (listing-rules.js, coverIsDark); the focus ring is black too (store.css). */
+.publisher-cover.dark-text { text-shadow: none; }
+.publisher-cover.dark-text::after { display: none; }
+.publisher-cover.dark-text .cover-actions a:not(.filled),
+.publisher-cover.dark-text .cover-actions button.store:not(.filled),
+.publisher-cover.dark-text .cover-actions button.share:not(.filled) { border-color: #000000cc; color: #000; }
+.publisher-cover.dark-text .cover-actions a:not(.filled):hover,
+.publisher-cover.dark-text .cover-actions button.store:not(.filled):hover,
+.publisher-cover.dark-text .cover-actions button.share:not(.filled):hover { background: #00000014; }
+.publisher-cover.dark-text .share-done { color: #000; }
 
 @media (max-width: 760px) {
   .guide-hero { padding: 22px 18px; border-radius: 24px; }
@@ -97,5 +124,6 @@
   .guide-card .title { font-size: 16px; }
   .guide-card .hook-line { display: none; }
   .hero-actions .store, .hero-actions .share { flex: 1 1 auto; justify-content: center; }
+  .hero-actions > .preorder-box { flex: 1 1 100%; }
 }
 @media (prefers-reduced-motion: no-preference) { .share, .guide-listings a, .guide-card { transition: background .15s; } }
