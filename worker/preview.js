@@ -122,11 +122,23 @@ function guideTags(page, slug, guideRules, apiURL, listingPhoto) {
   return tags;
 }
 
-// The preview of a publisher from browse_publisher_page's answer: its logo, else Meeplo's image. Never a listing's
-// photo. Null when the answer has no publisher.
+// The preview of a publisher from browse_publisher_page's answer: its cover photo when it has one (a large image),
+// else its logo, else Meeplo's image. Never a listing's photo. Null when the answer has no publisher.
 function publisherTags(page, slug, guideRules, apiURL) {
   if (!page || !page.name) return null;
   var logo = page.logo_path;
+  var cover = guideRules.publisherCoverPath(page);
+  if (cover) {
+    return {
+      title: guideRules.publisherTitle(page),
+      description: guideRules.publisherDescription(page),
+      url: guideRules.publisherURL(slug),
+      image: guideRules.publisherPhotoURL(apiURL, cover),
+      imageType: guideRules.imageType(cover),
+      imageAlt: "Portada de " + page.name,
+      large: true,
+    };
+  }
   return {
     title: guideRules.publisherTitle(page),
     description: guideRules.publisherDescription(page),

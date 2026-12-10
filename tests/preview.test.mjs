@@ -175,3 +175,15 @@ test('a publisher previews its logo, else Meeplo\'s image, never a listing\'s ph
   assert.ok(!JSON.stringify(preview.headEdits(bare)).includes('listing-photos'));
   assert.equal(preview.publisherTags({}, 'editorial-de-prueba', guideRules, API), null);
 });
+
+test('a publisher with a cover photo previews it, large, ahead of its logo; an unsafe path falls back', () => {
+  const withCover = { ...publisher, cover_photo_path: 'p/portada.jpg' };
+  const tags = preview.publisherTags(withCover, 'editorial-de-prueba', guideRules, API);
+  assert.equal(tags.image, `${API}/storage/v1/object/public/publisher-photos/p/portada.jpg`);
+  assert.equal(tags.imageType, 'image/jpeg');
+  assert.equal(tags.imageAlt, 'Portada de Editorial de Prueba');
+  assert.equal(tags.large, true);
+  const unsafe = preview.publisherTags({ ...publisher, cover_photo_path: 'p/../x"y.jpg' }, 'editorial-de-prueba', guideRules, API);
+  assert.equal(unsafe.image, `${API}/storage/v1/object/public/publisher-photos/p/logo.png`);
+  assert.equal(unsafe.large, false);
+});
