@@ -49,6 +49,10 @@ test('photoURL and avatarURL point at the public buckets', () => {
   assert.equal(rules.photoURL('https://x.supabase.co', 'u/l/front.jpg'), 'https://x.supabase.co/storage/v1/object/public/listing-photos/u/l/front.jpg');
   assert.equal(rules.avatarURL('https://x.supabase.co', 'u/avatar.jpg'), 'https://x.supabase.co/storage/v1/object/public/avatars/u/avatar.jpg');
 });
+test('a chosen meeple is drawn from the site, never from Storage', () => {
+  assert.equal(rules.avatarURL('https://x.supabase.co', 'meeple/verde.png'), '/assets/meeple/verde.png');
+  assert.equal(rules.avatarURL('https://x.supabase.co', 'meeple/dorado.png'), 'https://x.supabase.co/storage/v1/object/public/avatars/meeple/dorado.png');
+});
 test('androidIntentURL carries the id and falls back to the page', () =>
   assert.match(rules.androidIntentURL(`https://meeplo.com.mx/l/?id=${UUID}`),
     new RegExp(`^intent://meeplo\\.com\\.mx/l/\\?id=${UUID}#Intent;scheme=https;package=com\\.meeplo\\.meeploapp;S\\.browser_fallback_url=https%3A%2F%2Fmeeplo\\.com\\.mx%2Fl%2F%3Fid%3D${UUID};end$`)));
