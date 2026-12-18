@@ -89,7 +89,11 @@
     return apiURL.replace(/\/$/, "") + "/storage/v1/object/public/" + bucket + "/" + path;
   }
   function photoURL(apiURL, path) { return publicURL(apiURL, "listing-photos", path); }
-  function avatarURL(apiURL, path) { return publicURL(apiURL, "avatars", path); }
+  // A meeple chosen as the photo (`meeple/<color>.png`, migration 123) is Meeplo's own picture, served by the site.
+  var meeplePath = /^meeple\/(rojo|naranja|amarillo|verde|azul|morado|rosa|blanco|gris|negro|cafe|celeste|fucsia|mantequilla)\.png$/;
+  function avatarURL(apiURL, path) {
+    return meeplePath.test(path) ? "/assets/" + path : publicURL(apiURL, "avatars", path);
+  }
 
   var storeURLs = {
     ios: "https://apps.apple.com/mx/app/meeplo/id6824672527",
