@@ -25,6 +25,35 @@
     calm.addEventListener("change", () => set(0, 0));
   }
 
+  // El banner del quiz: su meeple cambia de color cada poco, como cuando el quiz revela el tuyo. Solo mientras se ve
+  // y la pestaña está al frente; cada imagen se carga antes de mostrarla, así nunca parpadea un hueco.
+  const shuffle = document.querySelector("[data-meeple-shuffle]");
+  if (shuffle) {
+    const COLORS = ["morado", "rojo", "amarillo", "azul", "rosa", "verde", "naranja", "celeste", "negro", "fucsia", "blanco", "cafe", "gris", "mantequilla"];
+    const EVERY = 1500;
+    const folder = shuffle.getAttribute("src").replace(/[^/]+\.png$/, "");
+    let at = 0, timer = 0, seen = false;
+    const next = () => {
+      const color = COLORS[(at + 1) % COLORS.length];
+      const img = new Image();
+      img.src = folder + color + ".png";
+      img.decode().then(() => {
+        at = (at + 1) % COLORS.length;
+        shuffle.src = img.src;
+        shuffle.classList.remove("is-pop");
+        void shuffle.offsetWidth;
+        shuffle.classList.add("is-pop");
+      }, () => { at = (at + 1) % COLORS.length; });
+    };
+    const run = () => {
+      clearInterval(timer);
+      timer = seen && !document.hidden && !calm.matches ? setInterval(next, EVERY) : 0;
+    };
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }).observe(shuffle);
+    document.addEventListener("visibilitychange", run);
+    calm.addEventListener("change", run);
+  }
+
   // Cómo funciona: dos pestañas, tres pasos cada una, y el teléfono que muestra el paso elegido.
   const how = document.querySelector("[data-how]");
   if (how) {
