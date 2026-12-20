@@ -37,7 +37,7 @@ styles of its family, which only use those variables:
 - **The legal texts are never touched by a change of look**: only the header, the footer and the styles change; a
   check that compares every page's `<main>` with `git show HEAD:<file>` is the way to prove it.
 
-**The home page** is a window onto the market: a search box that goes to `/buscar/?q=`, how many games are for sale
+**The home page** opens with a banner for the quiz under the header (`.mb`: the whole card is the link to `/meeple/?src=banner`, and its meeple changes colour every 1.5 s while it is on screen, as the quiz does when it reveals yours; without JavaScript or with *reduce motion* it stays purple and still; from 1180 px wide three more meeples peek from its bottom edge). Then it is a window onto the market: a search box that goes to `/buscar/?q=`, how many games are for sale
 now and «En venta ahora», twelve real listings from `browse_catalog_page` (the catalog's function; the section is
 hidden if it does not answer), a phone that draws the app with its own words, «La vida de un juego» (the section stays
 put while one box goes through five scenes: shelf, listing, notice, meetup, next game; without JavaScript it reads as
