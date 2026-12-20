@@ -42,7 +42,7 @@ now and «En venta ahora», twelve real listings from `browse_catalog_page` (the
 hidden if it does not answer), a phone that draws the app with its own words, «La vida de un juego» (the section stays
 put while one box goes through five scenes: shelf, listing, notice, meetup, next game; without JavaScript it reads as
 a list), the places, the quiz with the 14 meeples (cut out in `assets/meeple/recorte/`; with JavaScript they fall,
-pile up and can be thrown) and the rules. Everything drawn is invented (boxes, people, reviews, places) and says
+pile up and can be thrown) and the rules. `index.html` links `home.css` and `home.js` with `?v=<date>`: **change that date whenever either file changes**, or a browser that kept the old file (Instagram's, for one, keeps them for hours) shows the new page with the old styles. An inline rule hides the quiz banner until `home.css` shows it, so a stale stylesheet hides it instead of breaking it. Everything drawn is invented (boxes, people, reviews, places) and says
 «de ejemplo»; nothing shows real game art. With *reduce motion* nothing moves. On localhost, `?env=staging` reads
 staging.
 

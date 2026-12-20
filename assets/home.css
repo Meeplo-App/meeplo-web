@@ -18,7 +18,7 @@ h3 { font-size: 20px; line-height: 1.25; letter-spacing: -0.015em; }
    Lo primero bajo el encabezado: una tarjeta morada, toda ella el enlace al quiz, con un meeple que cambia de color
    (home.js) como cuando el quiz revela el tuyo. Sin JavaScript, o con el movimiento reducido, se queda morado y
    quieto. En pantallas anchas se asoman más meeples por el borde de abajo. */
-.mb { padding-top: clamp(14px, 2.4vw, 28px); }
+.mb { display: block; padding-top: clamp(14px, 2.4vw, 28px); }
 .mb__card { position: relative; overflow: hidden; isolation: isolate; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "art head" "sub sub" "cta cta"; align-items: center; gap: 12px 16px; padding: 16px 18px 20px 14px; border-radius: 28px;
   background-color: var(--plum); background-image: radial-gradient(rgba(255, 255, 255, .09) 1.1px, transparent 1.3px), radial-gradient(90% 130% at 0% 0%, #5c2178 0%, transparent 62%); background-size: 20px 20px, auto;
   box-shadow: 8px 8px 0 var(--hard); color: #fff; text-decoration: none; transition: transform .2s ease, box-shadow .2s ease; }

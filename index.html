@@ -25,7 +25,8 @@
 <link rel="icon" href="./assets/meeplo.png">
 <link rel="preload" href="./assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./assets/brand.css">
-<link rel="stylesheet" href="./assets/home.css">
+<style>.mb { display: none; }</style><!-- home.css lo muestra; si un navegador trae un home.css guardado de antes, el banner no sale roto -->
+<link rel="stylesheet" href="./assets/home.css?v=20261220">
 </head>
 <body>
 <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
@@ -693,6 +694,6 @@
 <script src="./assets/listing-rules.js"></script>
 <script src="./assets/catalog-rules.js"></script>
 <script src="./assets/brand.js"></script>
-<script src="./assets/home.js"></script>
+<script src="./assets/home.js?v=20261220"></script>
 </body>
 </html>
