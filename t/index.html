@@ -21,20 +21,42 @@
   <meta name="twitter:description" content="Juegos de mesa y eventos de una tienda en Meeplo. Ábrela en la app.">
   <meta name="twitter:image" content="https://meeplo.com.mx/assets/meeplo.png">
   <meta name="twitter:image:alt" content="La mascota amarilla de Meeplo sobre un fondo morado">
-  <meta name="theme-color" content="#fbfaf6">
+  <meta name="theme-color" content="#fbfaf6" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#140b1b" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/assets/meeplo.png" type="image/png">
+  <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/brand.css">
   <link rel="stylesheet" href="/assets/listing.css">
   <link rel="stylesheet" href="/assets/store.css">
   <script src="/assets/listing-rules.js" defer></script>
   <script src="/assets/store-rules.js" defer></script>
   <script src="/assets/store.js" defer></script>
+  <script src="/assets/brand.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#contenido">Saltar al contenido</a>
-  <header>
-    <a class="brand" href="/" aria-label="Meeplo, inicio"><img src="/assets/meeplo.png" width="42" height="42" alt=""><span>meeplo</span></a>
-    <a class="support" href="/soporte/">¿Necesitas ayuda? <span aria-hidden="true">↗</span></a>
-  </header>
+  <header class="top">
+<div class="top__in">
+<a class="brand" href="/" aria-label="Meeplo, inicio"><img src="/assets/meeplo.png" width="40" height="40" alt=""><span>meeplo</span></a>
+<nav class="nav" aria-label="Navegación principal">
+<a href="/buscar/">Juegos en venta</a>
+<a href="/lugares/">Lugares</a>
+<a href="/#como-funciona">Cómo funciona</a>
+<a href="/soporte/">Ayuda</a>
+</nav>
+<a class="btn btn--small top__cta" href="/#descargar" data-store-cta>Descargar la app</a>
+<details class="menu">
+<summary aria-label="Menú"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7.5h15m-15 4.5h15m-15 4.5h15"/></svg></summary>
+<div class="menu__panel">
+<a href="/buscar/">Juegos en venta</a>
+<a href="/lugares/">Lugares</a>
+<a href="/#como-funciona">Cómo funciona</a>
+<a href="/meeple/?src=landing">¿Qué meeple eres?</a>
+<a href="/soporte/">Ayuda</a>
+<a class="btn" href="/#descargar" data-store-cta>Descargar la app</a>
+</div>
+</details>
+</div>
+</header>
   <main id="contenido" tabindex="-1">
 
     <!-- The store, filled by assets/store.js -->
@@ -139,10 +161,23 @@
       <div class="step"><span class="number" aria-hidden="true">03</span><div><h2>Juega.</h2><p>Aparta tu lugar en los eventos de la tienda.</p></div></div>
     </section>
   </main>
-  <footer>
-    <p>Meeplo · Más partidas. Nuevas historias.<br>iOS y Android · México · 18+</p>
-    <nav aria-label="Información legal"><a href="/lugares/">Lugares</a><a href="/privacidad/">Privacidad</a><a href="/terminos/">Términos</a><a href="/soporte/">Soporte</a></nav>
-  </footer>
+  <footer class="foot">
+<div class="wrap foot__grid">
+<div class="foot__brand">
+<a class="brand" href="/"><img src="/assets/meeplo.png" width="36" height="36" alt=""><span>meeplo</span></a>
+<p>Más partidas. Nuevas historias.</p>
+<div class="social">
+<a href="https://www.instagram.com/meeplo.app/" target="_blank" rel="noopener noreferrer"><img src="/assets/instagram.png" width="18" height="18" alt="">Instagram</a>
+<a href="https://www.facebook.com/profile.php?id=61595724433971" target="_blank" rel="noopener noreferrer"><img src="/assets/facebook.png" width="18" height="18" alt="">Facebook</a>
+<a href="https://www.tiktok.com/@meeplo.app" target="_blank" rel="noopener noreferrer"><img src="/assets/tiktok.svg" width="18" height="18" alt="">TikTok</a>
+</div>
+</div>
+<nav aria-label="Meeplo"><b>Meeplo</b><a href="/buscar/">Juegos en venta</a><a href="/lugares/">Lugares</a><a href="/#como-funciona">Cómo funciona</a><a href="/meeple/?src=landing">¿Qué meeple eres?</a></nav>
+<nav aria-label="Ayuda"><b>Ayuda</b><a href="/soporte/">Soporte</a><a href="/comunidad/">Reglas de comunidad</a><a href="/eliminar-cuenta/">Eliminar cuenta</a></nav>
+<nav aria-label="Legal"><b>Legal</b><a href="/privacidad/">Aviso de privacidad</a><a href="/aviso-simplificado/">Aviso simplificado</a><a href="/terminos/">Términos y condiciones</a><a href="/derechos/">Derechos sobre tus datos</a></nav>
+</div>
+<div class="wrap foot__base"><span>iOS y Android · México · 18+</span><span>Meeplo no procesa pagos ni envíos.</span></div>
+</footer>
 
   <div id="banner" class="banner" hidden role="region" aria-label="Descargar Meeplo">
     <div class="inner">

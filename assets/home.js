@@ -1,32 +1,9 @@
-// Propuesta de rediseño: lo poco que la página hace con JavaScript. Sin él, todo se lee y todo enlace funciona;
-// esto solo ordena las tiendas, marca el encabezado al bajar, mueve el escenario con el puntero y cambia los pasos.
+// La portada: lo poco que hace con JavaScript. Sin él, todo se lee y todo enlace funciona; esto mueve el escenario
+// con el puntero, cambia los pasos, cuenta «La vida de un juego» al bajar, trae los anuncios reales y suelta los
+// meeples. El encabezado y la tienda de cada teléfono son de brand.js.
 {
   const root = document.documentElement;
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-
-  // La tienda del teléfono que visita va primero, y «Descargar la app» lleva directo a ella.
-  const stores = {
-    ios: "https://apps.apple.com/mx/app/meeplo/id6824672527",
-    android: "https://play.google.com/store/apps/details?id=com.meeplo.meeploapp",
-  };
-  const ua = navigator.userAgent || "";
-  const uaPlatform = (navigator.userAgentData && navigator.userAgentData.platform) || "";
-  const platform = /Android/i.test(uaPlatform) || /Android/.test(ua) ? "android"
-    : /iPhone|iPod|iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? "ios" : "other";
-  root.classList.add("is-" + platform);
-  if (platform !== "other") {
-    for (const a of document.querySelectorAll("[data-store-cta]")) a.href = stores[platform];
-  }
-
-  // El menú de teléfono se cierra al elegir un destino.
-  const menu = document.querySelector(".menu");
-  if (menu) menu.addEventListener("click", (e) => { if (e.target.closest("a")) menu.open = false; });
-
-  // Una línea bajo el encabezado en cuanto la página se mueve.
-  const top = document.querySelector(".top");
-  const onScroll = () => top.classList.toggle("is-scrolled", scrollY > 8);
-  addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
 
   // El escenario sigue un poco al puntero: cada sticker según su profundidad.
   const stage = document.querySelector("[data-parallax]");
@@ -179,7 +156,7 @@
     const card = (item, photo) => {
       const li = el("li", "lcard");
       const a = el("a");
-      a.href = item.href || catalogRules.listingURL(item).replace("https://meeplo.com.mx", "..");
+      a.href = item.href || catalogRules.listingURL(item).replace("https://meeplo.com.mx", "");
       const figure = el("span", "lcard__photo");
       if (photo) figure.append(photo);
       else figure.classList.add("missing");
@@ -225,7 +202,7 @@
         svg.append(use);
         const holder = el("span", "lcard__box");
         holder.append(svg);
-        return card({ title, condition, category, price_amount: price, price_currency: "MXN", href: "../buscar/" }, holder);
+        return card({ title, condition, category, price_amount: price, price_currency: "MXN", href: "./buscar/" }, holder);
       }));
       live.querySelector("[data-live-note]").hidden = false;
     };

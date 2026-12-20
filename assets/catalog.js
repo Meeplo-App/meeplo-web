@@ -101,6 +101,16 @@
     } else {
       figure.classList.add("missing");
     }
+    // The condition as a badge in the app's colours; the text under the title still says it, so the badge is hidden
+    // from screen readers.
+    var condition = listingRules.labels.condition[item.condition];
+    if (condition) {
+      var badge = document.createElement("span");
+      badge.className = "lbadge lbadge--" + item.condition;
+      badge.setAttribute("aria-hidden", "true");
+      badge.textContent = condition;
+      figure.appendChild(badge);
+    }
     a.appendChild(figure);
 
     var body = document.createElement("div");
