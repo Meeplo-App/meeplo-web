@@ -97,7 +97,7 @@ h1, h2 { font-family: var(--display); font-weight: 760; letter-spacing: -0.012em
 .kicker--dark { padding: 5px 14px; color: #2a0a3d; background: var(--yellow); border-color: transparent; }
 
 /* ---------- Encabezado ---------- */
-.top { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--paper) 86%, transparent); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid transparent; transition: border-color .2s ease; }
+.top { position: sticky; top: 0; z-index: 50; background: var(--paper); background: color-mix(in srgb, var(--paper) 86%, transparent); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid transparent; transition: border-color .2s ease; }
 .top.is-scrolled { border-bottom-color: var(--line); }
 .top__in { width: min(var(--max), 100% - 2 * var(--gut)); margin-inline: auto; height: 72px; display: flex; align-items: center; gap: 28px; }
 .brand { display: inline-flex; align-items: center; gap: 11px; color: var(--ink); text-decoration: none; font: 800 28px/1 var(--display); letter-spacing: -1.3px; }
