@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meeplo · Juegos de mesa cerca de ti</title>
+<meta name="claude:search" content="Propuesta de rediseño del sitio de Meeplo, un mercado local de juegos de mesa en México. Una página de inicio ilustrada con un arco ciruela, un teléfono que muestra la app, stickers de anuncios, un recorrido de cómo comprar y vender, la sección de lugares para jugar y el desfile de meeples del quiz. Landing page, sitio web de app, marketplace.">
+<meta name="description" content="Compra y vende juegos de mesa, usados o nuevos, y encuentra tiendas y espacios de juegos cerca de ti en México. Descarga Meeplo para iPhone y Android.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fbfaf6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#140b1b" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../assets/meeplo.png">
+<link rel="stylesheet" href="./rediseno.css">
+</head>
+<body>
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="g-faroles" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F1658"/><stop offset=".55" stop-color="#5A3FB0"/><stop offset="1" stop-color="#E58A7B"/></linearGradient>
+<linearGradient id="g-tortuga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F7BC4"/><stop offset="1" stop-color="#1F5C99"/></linearGradient>
+<radialGradient id="g-glow"><stop offset="0" stop-color="#FFC25A" stop-opacity=".75"/><stop offset="1" stop-color="#FFC25A" stop-opacity="0"/></radialGradient>
+</defs>
+<!-- Cajas de juegos inventadas: títulos y dibujos propios, nunca arte de juegos reales. -->
+<symbol id="box-faroles" viewBox="0 0 100 100">
+<rect width="100" height="100" fill="url(#g-faroles)"/>
+<circle cx="76" cy="22" r="8" fill="#FFE9B8"/>
+<path d="M0 70 Q22 52 44 64 T100 58 V100 H0Z" fill="#6A4FC0"/>
+<path d="M0 82 Q30 66 58 78 T100 74 V100 H0Z" fill="#48349A"/>
+<path d="M0 92 Q40 82 100 90 V100 H0Z" fill="#2E2172"/>
+<circle cx="30" cy="62" r="9" fill="url(#g-glow)"/><rect x="27.5" y="58" width="5" height="7" rx="2" fill="#FFC25A"/>
+<circle cx="66" cy="70" r="8" fill="url(#g-glow)"/><rect x="63.8" y="66.5" width="4.4" height="6" rx="2" fill="#FFC25A"/>
+<circle cx="84" cy="80" r="6" fill="url(#g-glow)"/><rect x="82.3" y="77.5" width="3.4" height="4.6" rx="1.6" fill="#FFC25A"/>
+<text x="8" y="17" font-size="8" font-weight="800" fill="#FFF1D2" letter-spacing=".6">VALLE DE</text>
+<text x="7" y="33" font-size="15" font-weight="900" fill="#FFF1D2">Faroles</text>
+</symbol>
+<symbol id="box-cosmica" viewBox="0 0 100 100">
+<rect width="100" height="100" fill="#3D3590"/>
+<g fill="#fff"><circle cx="12" cy="44" r="1"/><circle cx="88" cy="12" r="1.2"/><circle cx="70" cy="40" r=".8"/><circle cx="20" cy="88" r="1"/><circle cx="90" cy="70" r=".9"/><circle cx="46" cy="52" r=".7"/></g>
+<circle cx="62" cy="68" r="19" fill="#FF8FA3"/>
+<path d="M62 49 A19 19 0 0 1 62 87 A13 19 0 0 0 62 49Z" fill="#E86F86"/>
+<ellipse cx="62" cy="68" rx="31" ry="7" fill="none" stroke="#FFDDE4" stroke-width="2.6" transform="rotate(-16 62 68)"/>
+<circle cx="24" cy="66" r="6" fill="#EEC055"/>
+<text x="8" y="17" font-size="8" font-weight="800" fill="#fff" letter-spacing=".6">RUTA</text>
+<text x="7" y="33" font-size="15" font-weight="900" fill="#fff">Cósmica</text>
+</symbol>
+<symbol id="box-cacao" viewBox="0 0 100 100">
+<rect width="100" height="100" fill="#E9A23B"/>
+<g fill="#8C5A2E"><ellipse cx="30" cy="70" rx="10" ry="17" transform="rotate(-24 30 70)"/><ellipse cx="62" cy="66" rx="10" ry="17" transform="rotate(18 62 66)"/></g>
+<g fill="none" stroke="#6B4220" stroke-width="1.4"><path d="M24 56 Q30 70 36 84" transform="rotate(-24 30 70)"/><path d="M56 52 Q62 66 68 80" transform="rotate(18 62 66)"/></g>
+<circle cx="82" cy="82" r="9" fill="#FCCB5F" stroke="#2A1838" stroke-width="2"/><circle cx="82" cy="82" r="4" fill="none" stroke="#2A1838" stroke-width="1.4"/>
+<text x="8" y="17" font-size="8" font-weight="800" fill="#2A1838" letter-spacing=".6">MERCADO DE</text>
+<text x="7" y="33" font-size="15" font-weight="900" fill="#2A1838">Cacao</text>
+</symbol>
+<symbol id="box-tortuga" viewBox="0 0 100 100">
+<rect width="100" height="100" fill="url(#g-tortuga)"/>
+<ellipse cx="58" cy="76" rx="26" ry="8" fill="#F4D58D"/>
+<path d="M58 74 Q57 60 60 50" stroke="#7C5233" stroke-width="2.4" fill="none"/>
+<path d="M60 50 Q48 46 42 52 M60 50 Q70 44 78 49 M60 50 Q56 40 48 40 M60 50 Q66 40 74 39" stroke="#3E9E62" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+<g fill="none" stroke="#7DD3E8" stroke-width="2" stroke-linecap="round"><path d="M6 88 q6 -4 12 0 t12 0"/><path d="M68 92 q6 -4 12 0 t12 0"/><path d="M10 62 q5 -3 10 0"/></g>
+<text x="8" y="17" font-size="8" font-weight="800" fill="#fff" letter-spacing=".6">ISLA</text>
+<text x="7" y="33" font-size="15" font-weight="900" fill="#fff">Tortuga</text>
+</symbol>
+<symbol id="box-dados" viewBox="0 0 100 100">
+<rect width="100" height="100" fill="#C95B49"/>
+<path d="M44 46 H70 L74 92 H40Z" fill="#EEC055"/><path d="M44 46 H70 L71 54 H43Z" fill="#D9A441"/>
+<rect x="50" y="62" width="14" height="10" rx="2" fill="#7C5233"/>
+<g transform="rotate(-14 22 74)"><rect x="12" y="64" width="20" height="20" rx="4" fill="#FFF6E5"/><g fill="#2A1838"><circle cx="17" cy="69" r="1.8"/><circle cx="22" cy="74" r="1.8"/><circle cx="27" cy="79" r="1.8"/></g></g>
+<g transform="rotate(12 84 82)"><rect x="76" y="74" width="16" height="16" rx="3.4" fill="#FFF6E5"/><g fill="#2A1838"><circle cx="80.5" cy="78.5" r="1.5"/><circle cx="87.5" cy="85.5" r="1.5"/></g></g>
+<text x="8" y="17" font-size="8" font-weight="800" fill="#FFF6E5" letter-spacing=".6">TORRE DE</text>
+<text x="7" y="33" font-size="15" font-weight="900" fill="#FFF6E5">Dados</text>
+</symbol>
+<symbol id="box-losetas" viewBox="0 0 100 100">
+<rect width="100" height="100" fill="#4E8F4A"/>
+<g stroke="#2F6B3B" stroke-width="1.4"><path d="M40 52 l10 -6 l10 6 v12 l-10 6 l-10 -6z" fill="#F7E7B4"/><path d="M60 64 l10 -6 l10 6 v12 l-10 6 l-10 -6z" fill="#8FBF7F"/><path d="M40 76 l10 -6 l10 6 v12 l-10 6 l-10 -6z" fill="#EFC564"/><path d="M20 64 l10 -6 l10 6 v12 l-10 6 l-10 -6z" fill="#7FB7E6"/></g>
+<text x="8" y="17" font-size="8" font-weight="800" fill="#fff" letter-spacing=".6">JARDÍN DE</text>
+<text x="7" y="33" font-size="15" font-weight="900" fill="#fff">Losetas</text>
+</symbol>
+<symbol id="box-back" viewBox="0 0 100 100">
+<rect width="100" height="100" fill="currentColor"/>
+<rect x="8" y="8" width="84" height="48" rx="5" fill="#fff" opacity=".93"/>
+<g><circle cx="24" cy="26" r="7" fill="#d9534f"/><rect x="38" y="18" width="14" height="14" rx="3" fill="#3b6fd8"/><circle cx="66" cy="27" r="6" fill="#3e9e62"/><rect x="74" y="36" width="12" height="12" rx="2.5" fill="#f08a3c"/><rect x="18" y="40" width="30" height="9" rx="2" fill="#efc564"/></g>
+<g fill="#fff" opacity=".85"><rect x="8" y="64" width="62" height="4" rx="2"/><rect x="8" y="72" width="80" height="4" rx="2"/><rect x="8" y="80" width="54" height="4" rx="2"/></g>
+<g fill="#fff"><rect x="68" y="86" width="24" height="8" rx="4" opacity=".9"/></g>
+</symbol>
+<!-- Íconos de trazo -->
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1Z"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="m9 4-5 2v14l5-2 6 2 5-2V4l-5 2-6-2Zm0 0v14m6-12v14"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 3.5V6a1 1 0 0 1 0 0Z"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.2 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s6.5-6 6.5-11.2A6.5 6.5 0 0 0 5.5 9.8C5.5 15 12 21 12 21Z"/><circle cx="12" cy="9.8" r="2.4"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5a1.5 1.5 0 0 1 1.5-1.5h2.3L9.3 5h5.4l1.5 2h2.3A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5Z"/><circle cx="12" cy="12.8" r="3.4"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.4 3 7.8 7 9 4-1.2 7-4.6 7-9V6Z"/><path d="m8.8 12 2.3 2.3 4.2-4.6"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6Z"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5Z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4m0 1h11l-2 4 2 4H6"/></symbol>
+<symbol id="i-cash" viewBox="0 0 24 24"><rect x="3.5" y="6.5" width="17" height="11" rx="1.5"/><circle cx="12" cy="12" r="2.6"/><path d="M7 9.5v5M17 9.5v5"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M8 16 16 8m-6 0h6v6"/></symbol>
+<symbol id="i-dice" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="3"/><circle cx="9" cy="9" r=".6"/><circle cx="15" cy="15" r=".6"/><circle cx="12" cy="12" r=".6"/></symbol>
+<symbol id="i-cup" viewBox="0 0 24 24"><path d="M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5Zm11 1.5h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5v2m3-2v2"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4m7-4v4"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4.5 7.5h15m-15 4.5h15m-15 4.5h15"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+</svg>
+
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<p class="announce"><a href="../meeple/?src=landing"><span class="announce__tag">Nuevo</span> <strong>¿Qué meeple eres?</strong> <span class="announce__more">Seis preguntas rápidas sobre cómo juegas.</span> <span aria-hidden="true">→</span></a></p>
+
+<header class="top">
+<div class="top__in">
+<a class="brand" href="../" aria-label="Meeplo, inicio"><img src="../assets/meeplo.png" width="40" height="40" alt=""><span>meeplo</span></a>
+<nav class="nav" aria-label="Navegación principal">
+<a href="../buscar/">Juegos en venta</a>
+<a href="../lugares/">Lugares</a>
+<a href="#como-funciona">Cómo funciona</a>
+<a href="../soporte/">Ayuda</a>
+</nav>
+<a class="btn btn--small top__cta" href="#descargar" data-store-cta>Descargar la app</a>
+<details class="menu">
+<summary aria-label="Menú"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></summary>
+<div class="menu__panel">
+<a href="../buscar/">Juegos en venta</a>
+<a href="../lugares/">Lugares</a>
+<a href="#como-funciona">Cómo funciona</a>
+<a href="../meeple/?src=landing">¿Qué meeple eres?</a>
+<a href="../soporte/">Ayuda</a>
+<a class="btn" href="#descargar" data-store-cta>Descargar la app</a>
+</div>
+</details>
+</div>
+</header>
+
+<main id="contenido" tabindex="-1">
+
+<!-- ============ Portada ============ -->
+<section class="hero" aria-labelledby="titulo">
+<div class="wrap hero__grid">
+<div class="hero__copy">
+<p class="kicker"><img src="../assets/meeple/amarillo.png" width="26" height="26" alt=""> Juegos de mesa · cerca de ti</p>
+<h1 id="titulo">Un juego puede tener muchas <em>próximas partidas.</em></h1>
+<p class="lead">Compra y vende juegos de mesa con gente de tu zona, y encuentra tiendas y espacios para jugar cerca de ti.</p>
+
+<form class="find" action="../buscar/" method="get" role="search">
+<label class="find__label" for="q">¿Qué juego buscas?</label>
+<div class="find__row">
+<svg class="ic find__ic" aria-hidden="true"><use href="#i-search"/></svg>
+<input id="q" name="q" type="search" placeholder="Nombre del juego" autocomplete="off" enterkeyhint="search">
+<button class="btn" type="submit">Buscar</button>
+</div>
+<p class="find__note"><span class="find__live" data-live-total hidden><i class="pulse" aria-hidden="true"></i><b></b> en venta ahora. </span>Mira lo que hay en venta sin crear cuenta. <a href="../buscar/">Ver todos los juegos</a></p>
+</form>
+
+<div class="stores" data-stores>
+<a class="store store--apple" data-platform="ios" href="https://apps.apple.com/mx/app/meeplo/id6824672527">
+<svg class="store__ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.05 12.54c.03 3.08 2.7 4.1 2.73 4.12-.02.07-.43 1.47-1.41 2.92-.85 1.25-1.73 2.49-3.12 2.52-1.37.03-1.81-.81-3.38-.81-1.56 0-2.05.78-3.35.84-1.34.05-2.36-1.35-3.22-2.59-1.75-2.53-3.08-7.16-1.28-10.29.9-1.55 2.5-2.53 4.24-2.56 1.32-.03 2.57.9 3.38.9.81 0 2.33-1.11 3.92-.95.66.03 2.52.27 3.71 2.01-.1.06-2.24 1.3-2.22 3.89ZM14.49 4.96c.72-.87 1.21-2.08 1.08-3.29-1.04.04-2.3.69-3.05 1.56-.67.76-1.25 1.98-1.09 3.15 1.16.09 2.34-.59 3.06-1.42Z"/></svg>
+<span><small>Descárgala en</small><strong>App Store</strong></span></a>
+<a class="store store--android" data-platform="android" href="https://play.google.com/store/apps/details?id=com.meeplo.meeploapp">
+<svg class="store__ic" viewBox="0 0 24 26" aria-hidden="true"><path fill="#4285f4" d="M1 1.2v23.6L13 13Z"/><path fill="#34a853" d="m1 1.2 15.1 8.7L13 13Z"/><path fill="#fbbc04" d="m16.1 9.9 5.1 2.9c.8.5.8 1.1 0 1.6l-5.1 2.9L13 13Z"/><path fill="#ea4335" d="M1 24.8 16.1 17.3 13 13Z"/></svg>
+<span><small>Disponible en</small><strong>Google Play</strong></span></a>
+</div>
+<p class="fine">Sin comisiones · Para personas de 18 años o más en México · iOS y Android</p>
+</div>
+
+<div class="stage" data-parallax aria-hidden="true">
+<div class="arch">
+<i class="spark s1">✦</i><i class="spark s2">✧</i><i class="spark s3">✦</i><i class="spark s4">✧</i>
+</div>
+
+<div class="phone phone--hero">
+<div class="phone__screen">
+<div class="push"><img src="../assets/meeplo.png" width="22" height="22" alt=""><span><b>Meeplo</b>«Valle de Faroles» está a la venta por $480 cerca de uno de tus lugares.</span></div>
+<div class="app">
+<div class="app__scroll">
+<div class="app__bar"><b>Cerca de ti</b><span class="app__acts"><i><svg class="ic"><use href="#i-pin"/></svg></i><i><svg class="ic"><use href="#i-heart"/></svg></i><i class="is-accent"><svg class="ic"><use href="#i-plus"/></svg></i></span></div>
+<div class="app__pills"><span class="on">Todo</span><span>Cerca</span><span>Categoría</span><span>Condición</span><span>Precio</span></div>
+<p class="app__h">A pocos minutos <small>menos de 2 km</small></p>
+<div class="app__row">
+<div class="tile"><svg class="cover"><use href="#box-faroles"/></svg><b>Valle de Faroles</b><small>1.2 km · Metro Chilpancingo</small><span class="price">$480 <em class="badge b-new">Como nuevo</em></span></div>
+<div class="tile"><svg class="cover"><use href="#box-cosmica"/></svg><b>Ruta Cósmica</b><small>800 m · Parque Hundido</small><span class="price">$650 <em class="badge b-seal">Sellado</em></span></div>
+</div>
+<p class="app__h">Bajaron de precio</p>
+<div class="app__row">
+<div class="tile"><svg class="cover"><use href="#box-dados"/></svg><b>Torre de Dados</b><small>2.4 km · Metro Insurgentes</small><span class="price">$320 <em class="badge b-good">Buen estado</em></span></div>
+<div class="tile"><svg class="cover"><use href="#box-tortuga"/></svg><b>Isla Tortuga</b><small>1.9 km · Metro Etiopía</small><span class="price">$540 <em class="badge b-new">Como nuevo</em></span></div>
+</div>
+<p class="app__h">Todo lo demás</p>
+<div class="app__row">
+<div class="tile"><svg class="cover"><use href="#box-cacao"/></svg><b>Mercado de Cacao</b><small>3.1 km · Metro Coyoacán</small><span class="price">$890 <em class="badge b-ok">Aceptable</em></span></div>
+<div class="tile"><svg class="cover"><use href="#box-losetas"/></svg><b>Jardín de Losetas</b><small>2.7 km · Metro Eugenia</small><span class="price">$1,150 <em class="badge b-seal">Sellado</em></span></div>
+</div>
+</div>
+<div class="tabbar"><span class="tabbar__glass"><i class="on"><svg class="ic"><use href="#i-home"/></svg>Inicio</i><i><svg class="ic"><use href="#i-map"/></svg>Lugares</i><i><svg class="ic"><use href="#i-chat"/></svg>Mensajes</i><i><svg class="ic"><use href="#i-user"/></svg>Perfil</i></span><span class="tabbar__search"><svg class="ic"><use href="#i-search"/></svg></span></div>
+</div>
+</div>
+</div>
+
+<div class="sticker sk-listing" data-depth="1.6">
+<svg class="sk-listing__cover"><use href="#box-faroles"/></svg>
+<span><b>Valle de Faroles</b><small>Como nuevo · 1.2 km</small><strong>$480</strong></span>
+</div>
+<div class="sticker sk-chat" data-depth="1.1">
+<span class="bubble bubble--me">¿Sigue disponible?</span>
+<span class="bubble">¡Sí! Está completo, solo se jugó dos veces.</span>
+</div>
+<div class="sticker sk-pin" data-depth="2"><svg class="ic"><use href="#i-pin"/></svg> Metro Chilpancingo · lugar público</div>
+<div class="sticker sk-stars" data-depth="1.4"><span class="stars">★★★★★</span><b>4.9</b><small>· 23 reseñas</small></div>
+<img class="sk-meeple" data-depth="2.4" src="../assets/meeplo.png" width="96" height="96" alt="">
+</div>
+</div>
+</section>
+
+<!-- ============ Categorías ============ -->
+<div class="tape" aria-hidden="true">
+<div class="ticker">
+<div class="ticker__track">
+<span><img src="../assets/meeple/rojo.png" alt="">Familiar</span><span><img src="../assets/meeple/azul.png" alt="">Estrategia</span><span><img src="../assets/meeple/rosa.png" alt="">Fiesta</span><span><img src="../assets/meeple/verde.png" alt="">Temático</span><span><img src="../assets/meeple/negro.png" alt="">Abstracto</span><span><img src="../assets/meeple/morado.png" alt="">Cartas coleccionables</span><span><img src="../assets/meeple/celeste.png" alt="">Infantil</span><span><img src="../assets/meeple/cafe.png" alt="">Wargame</span>
+<span><img src="../assets/meeple/rojo.png" alt="">Familiar</span><span><img src="../assets/meeple/azul.png" alt="">Estrategia</span><span><img src="../assets/meeple/rosa.png" alt="">Fiesta</span><span><img src="../assets/meeple/verde.png" alt="">Temático</span><span><img src="../assets/meeple/negro.png" alt="">Abstracto</span><span><img src="../assets/meeple/morado.png" alt="">Cartas coleccionables</span><span><img src="../assets/meeple/celeste.png" alt="">Infantil</span><span><img src="../assets/meeple/cafe.png" alt="">Wargame</span>
+</div>
+</div>
+</div>
+
+<!-- ============ En venta ahora: anuncios reales del catálogo público ============ -->
+<section class="live" aria-labelledby="en-venta" data-live>
+<div class="wrap live__head">
+<div>
+<p class="kicker kicker--plain"><i class="pulse" aria-hidden="true"></i> En venta ahora</p>
+<h2 id="en-venta">Esto se está vendiendo <em>hoy.</em></h2>
+</div>
+<div class="live__side">
+<p class="live__sub" data-live-sub>Anuncios publicados en Meeplo, con fotos reales y precio.</p>
+<div class="live__nav" aria-hidden="true"><button class="roundbtn" type="button" data-rail="-1" tabindex="-1"><svg class="ic"><use href="#i-chev"/></svg></button><button class="roundbtn roundbtn--next" type="button" data-rail="1" tabindex="-1"><svg class="ic"><use href="#i-chev"/></svg></button></div>
+</div>
+</div>
+<ol class="rail" data-live-rail aria-busy="true"><li class="lcard lcard--skel"><span class="lcard__photo"></span><span class="lcard__body"><span class="sk-line"></span><span class="sk-line sk-line--short"></span></span></li><li class="lcard lcard--skel"><span class="lcard__photo"></span><span class="lcard__body"><span class="sk-line"></span><span class="sk-line sk-line--short"></span></span></li><li class="lcard lcard--skel"><span class="lcard__photo"></span><span class="lcard__body"><span class="sk-line"></span><span class="sk-line sk-line--short"></span></span></li><li class="lcard lcard--skel"><span class="lcard__photo"></span><span class="lcard__body"><span class="sk-line"></span><span class="sk-line sk-line--short"></span></span></li><li class="lcard lcard--skel"><span class="lcard__photo"></span><span class="lcard__body"><span class="sk-line"></span><span class="sk-line sk-line--short"></span></span></li><li class="lcard lcard--skel"><span class="lcard__photo"></span><span class="lcard__body"><span class="sk-line"></span><span class="sk-line sk-line--short"></span></span></li></ol>
+<div class="wrap live__foot"><a class="btn btn--ghost" href="../buscar/">Ver todos los juegos <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a><p class="live__note" data-live-note hidden>Juegos de ejemplo: aquí aparecen los anuncios reales del catálogo.</p></div>
+</section>
+
+<!-- ============ Cómo funciona ============ -->
+<section class="how" id="como-funciona" aria-labelledby="como">
+<div class="wrap">
+<div class="head">
+<p class="kicker kicker--plain">Cómo funciona</p>
+<h2 id="como">Del estante de alguien a tu mesa, en tres pasos.</h2>
+</div>
+<div class="how__grid" data-how>
+<div class="how__side">
+<div class="seg" role="tablist" aria-label="Elige qué quieres hacer">
+<button role="tab" id="tab-compra" aria-controls="panel-compra" aria-selected="true">Quiero comprar</button>
+<button role="tab" id="tab-vende" aria-controls="panel-vende" aria-selected="false" tabindex="-1">Quiero vender</button>
+</div>
+<ol class="steps" role="tabpanel" id="panel-compra" aria-labelledby="tab-compra">
+<li><button class="step" aria-pressed="true" data-screen="c1"><span class="step__n">1</span><span><b>Encuentra juegos cerca</b><small>Busca por nombre o explora lo que se publicó cerca de ti, con fotos reales, estado y precio.</small></span><i class="step__bar"></i></button></li>
+<li><button class="step" aria-pressed="false" data-screen="c2"><span class="step__n">2</span><span><b>Pregunta por chat</b><small>Un chat por anuncio: pregunta si sigue disponible, pide más fotos y acuerden el precio.</small></span><i class="step__bar"></i></button></li>
+<li><button class="step" aria-pressed="false" data-screen="c3"><span class="step__n">3</span><span><b>Véanse en un lugar público</b><small>Quien vende propone día, hora y un lugar público, y tú aceptas. Revisa el juego y paga solo al tenerlo.</small></span><i class="step__bar"></i></button></li>
+</ol>
+<ol class="steps" role="tabpanel" id="panel-vende" aria-labelledby="tab-vende" hidden>
+<li><button class="step" aria-pressed="false" data-screen="v1"><span class="step__n">1</span><span><b>Toma fotos reales</b><small>La caja por delante y por detrás, los componentes y el reglamento. Si faltan piezas, muéstralas.</small></span><i class="step__bar"></i></button></li>
+<li><button class="step" aria-pressed="false" data-screen="v2"><span class="step__n">2</span><span><b>Describe y pon tu precio</b><small>Elige el juego del catálogo, su estado y cuánto pides. La distancia se mide desde tus puntos de encuentro, nunca desde tu casa.</small></span><i class="step__bar"></i></button></li>
+<li><button class="step" aria-pressed="false" data-screen="v3"><span class="step__n">3</span><span><b>Publica y comparte</b><small>Revisamos las fotos y el texto de cada anuncio, y en unos segundos lo ve gente cerca de ti. Al venderlo, se dejan reseña.</small></span><i class="step__bar"></i></button></li>
+</ol>
+</div>
+
+<div class="how__stage" aria-hidden="true">
+<div class="how__blob"></div>
+<div class="phone phone--how">
+<div class="phone__screen">
+<!-- c1: buscar -->
+<div class="scr on" data-screen="c1">
+<div class="scr__search"><svg class="ic"><use href="#i-search"/></svg>faroles</div>
+<p class="app__h">3 cerca de ti</p>
+<div class="rowcard"><svg class="cover"><use href="#box-faroles"/></svg><span><b>Valle de Faroles</b><small>1.2 km · Metro Chilpancingo</small><span class="price">$480 <em class="badge b-new">Como nuevo</em></span></span></div>
+<div class="rowcard"><svg class="cover"><use href="#box-faroles"/></svg><span><b>Valle de Faroles + expansión</b><small>3.6 km · Parque México</small><span class="price">$750 <em class="badge b-good">Buen estado</em></span></span></div>
+<div class="rowcard"><svg class="cover"><use href="#box-faroles"/></svg><span><b>Valle de Faroles</b><small>4.8 km · Metro Viveros</small><span class="price">$620 <em class="badge b-seal">Sellado</em></span></span></div>
+<p class="app__h">Más lejos</p>
+<div class="rowcard rowcard--dim"><svg class="cover"><use href="#box-faroles"/></svg><span><b>Valle de Faroles</b><small>Puebla</small><span class="price">$450 <em class="badge b-ok">Aceptable</em></span></span></div>
+<div class="rowcard rowcard--dim"><svg class="cover"><use href="#box-faroles"/></svg><span><b>Valle de Faroles</b><small>Querétaro</small><span class="price">$520 <em class="badge b-good">Buen estado</em></span></span></div>
+<div class="tabbar"><span class="tabbar__glass"><i><svg class="ic"><use href="#i-home"/></svg>Inicio</i><i><svg class="ic"><use href="#i-map"/></svg>Lugares</i><i><svg class="ic"><use href="#i-chat"/></svg>Mensajes</i><i><svg class="ic"><use href="#i-user"/></svg>Perfil</i></span><span class="tabbar__search is-on"><svg class="ic"><use href="#i-search"/></svg></span></div>
+</div>
+<!-- c2: chat -->
+<div class="scr" data-screen="c2">
+<div class="chat__head"><svg class="cover"><use href="#box-faroles"/></svg><span><b>Valle de Faroles</b><small>$480 · @lalo_juega</small></span></div>
+<div class="chat">
+<span class="msg msg--me">¿Sigue disponible?</span>
+<span class="msg">¡Sí! Está completo, solo se jugó dos veces.</span>
+<span class="msg msg--photo"><svg class="cover"><use href="#box-faroles"/></svg></span>
+<span class="msg msg--me">¡Perfecto! ¿Me lo dejas en $450?</span>
+<span class="msg">Va, $450. ¿Te late el sábado?</span>
+</div>
+<div class="composer"><i><svg class="ic"><use href="#i-plus"/></svg></i><span>Mensaje</span></div>
+</div>
+<!-- c3: encuentro -->
+<div class="scr" data-screen="c3">
+<div class="chat__head"><svg class="cover"><use href="#box-faroles"/></svg><span><b>Valle de Faroles</b><small>$450 · @lalo_juega</small></span></div>
+<div class="chat">
+<span class="msg">Va, $450. ¿Te late el sábado?</span>
+<div class="meet">
+<small>Encuentro por «Valle de Faroles»</small>
+<b>Sábado · 5:00 p. m.</b>
+<span class="meet__place"><svg class="ic"><use href="#i-pin"/></svg> Metro Chilpancingo</span>
+<span class="meet__map"><i></i></span>
+<span class="meet__acts"><em class="on">Aceptar</em><em>No puedo</em></span>
+</div>
+<span class="msg msg--me">¡Ahí nos vemos!</span>
+</div>
+<div class="composer"><i><svg class="ic"><use href="#i-plus"/></svg></i><span>Mensaje</span></div>
+</div>
+<!-- v1: fotos -->
+<div class="scr" data-screen="v1">
+<div class="pub__top"><span>Cancelar</span><b>Nuevo anuncio</b><span>1 de 3</span></div>
+<div class="pub__bar"><i class="on"></i><i></i><i></i></div>
+<b class="pub__h">Fotos reales</b>
+<small class="pub__p">Usa fotos reales de tu copia: caja frontal, trasera y componentes.</small>
+<div class="slots">
+<span class="slot slot--on"><svg class="cover"><use href="#box-faroles"/></svg><em>Caja frontal</em></span>
+<span class="slot slot--on"><svg class="cover" style="color:#48349A"><use href="#box-back"/></svg><em>Caja trasera</em></span>
+<span class="slot"><svg class="ic"><use href="#i-camera"/></svg><em>Componentes</em></span>
+<span class="slot"><svg class="ic"><use href="#i-camera"/></svg><em>Reglamento</em></span>
+</div>
+<small class="pub__p">Si faltan piezas, muéstralas.</small>
+<span class="pub__btn">Siguiente</span>
+</div>
+<!-- v2: precio -->
+<div class="scr" data-screen="v2">
+<div class="pub__top"><span>Atrás</span><b>Nuevo anuncio</b><span>3 de 3</span></div>
+<div class="pub__bar"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+<b class="pub__h">Condiciones</b>
+<small class="pub__p">Precio de referencia y dónde te acomoda entregarlo. Todo se cierra en persona.</small>
+<small class="pub__cap">PRECIO</small>
+<div class="pub__price">$ 480 <small>MXN</small><i></i></div>
+<small class="pub__cap">ENTREGA</small>
+<div class="pub__zones"><svg class="ic"><use href="#i-pin"/></svg><span><b>Zonas de encuentro</b><small>3 activas</small></span><svg class="ic"><use href="#i-chev"/></svg></div>
+<small class="pub__p">La distancia que ven los compradores se calcula desde estas zonas, no desde tu domicilio.</small>
+<span class="pub__btn">Publicar ahora</span>
+</div>
+<!-- v3: publicado -->
+<div class="scr" data-screen="v3">
+<div class="pub__top"><span>Cerrar</span><b></b><span></span></div>
+<div class="done"><i><svg class="ic"><use href="#i-check"/></svg></i><b>Publicado</b><small>Revisamos las fotos y el texto de cada anuncio. Aparecerá para otras personas en unos segundos.</small></div>
+<small class="pub__cap">TU ANUNCIO</small>
+<div class="rowcard"><svg class="cover"><use href="#box-faroles"/></svg><span><b>Valle de Faroles</b><small>$480 · Familiar</small></span></div>
+<div class="share"><b>Comparte tu anuncio</b><small>Mándalo a tus grupos de WhatsApp o Facebook: ahí está la gente que compra juegos.</small><span>Compartir anuncio</span></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ============ Confianza ============ -->
+<section class="trust" aria-labelledby="confianza">
+<div class="wrap">
+<div class="head head--split">
+<div>
+<p class="kicker kicker--plain">Anuncios en los que puedes confiar</p>
+<h2 id="confianza">Lo que ves es lo que hay.</h2>
+</div>
+<p>En los grupos de Facebook un juego se vende y el anuncio sigue ahí. En Meeplo cada anuncio dice qué es, cómo está, cuánto cuesta y dónde se entrega.</p>
+</div>
+
+<div class="bento">
+<article class="card card--photos">
+<div class="card__art">
+<span class="ph ph--1"><svg class="cover"><use href="#box-tortuga"/></svg><em>Caja frontal</em></span>
+<span class="ph ph--2"><svg class="cover" style="color:#1F5C99"><use href="#box-back"/></svg><em>Caja trasera</em></span>
+<span class="ph ph--3"><span class="pieces"><i></i><i></i><i></i><i></i><i></i><i></i></span><em>Componentes</em></span>
+<span class="ph ph--4"><span class="rules-doc"><i></i><i></i><i></i><i></i></span><em>Reglamento</em></span>
+</div>
+<h3>Fotos reales de cada copia</h3>
+<p>La caja por delante y por detrás, los componentes y el reglamento. Si a un juego le faltan piezas, se muestran.</p>
+</article>
+
+<article class="card card--state">
+<div class="card__art badges">
+<span class="badge badge--lg b-seal">Sellado</span>
+<span class="badge badge--lg b-new">Como nuevo</span>
+<span class="badge badge--lg b-good">Buen estado</span>
+<span class="badge badge--lg b-ok">Aceptable</span>
+</div>
+<h3>El estado, sin rodeos</h3>
+<p>Cada anuncio dice si está sellado, como nuevo, en buen estado o con detalles.</p>
+</article>
+
+<article class="card card--zero">
+<p class="zero"><b>0</b><span>%</span></p>
+<h3>Sin comisiones</h3>
+<p>Los precios se acuerdan en persona. Meeplo no cobra comisión ni procesa pagos.</p>
+</article>
+
+<article class="card card--alert">
+<div class="card__art">
+<div class="notif"><img src="../assets/meeplo.png" width="34" height="34" alt=""><span><b>Meeplo</b><small>«Isla Tortuga» está a la venta por $540 cerca de uno de tus lugares.</small></span></div>
+<div class="notif notif--back"></div>
+</div>
+<h3>Te avisamos</h3>
+<p>Agrega a deseos los juegos que buscas y te avisamos si alguien los publica cerca.</p>
+</article>
+
+<article class="card card--review">
+<div class="card__art">
+<div class="review"><span class="review__who"><img src="../assets/meeple/verde.png" width="36" height="36" alt=""><span><b>@ana_tablero</b><span class="stars">★★★★★</span></span></span><p>«Llegó puntual y el juego estaba tal cual las fotos.»</p></div>
+</div>
+<h3>Reseñas de ventas reales</h3>
+<p>Solo se reseña después de una venta en Meeplo, y se reseñan las dos partes.</p>
+</article>
+
+<article class="card card--check">
+<div class="card__art"><span class="shield"><svg class="ic"><use href="#i-shield"/></svg></span></div>
+<h3>Revisamos cada anuncio</h3>
+<p>Las fotos y el texto de cada anuncio pasan una revisión antes de que otras personas lo vean.</p>
+</article>
+</div>
+<p class="sample">Juegos, personas y reseñas de ejemplo.</p>
+</div>
+</section>
+
+<!-- ============ Lugares ============ -->
+<section class="places" aria-labelledby="lugares">
+<div class="wrap places__grid">
+<div class="places__copy">
+<p class="kicker kicker--dark">Lugares</p>
+<h2 id="lugares">Encuentra dónde jugar.</h2>
+<p>Tiendas y espacios de juegos cerca de ti, en lista y en mapa, y también tiendas en línea. Mira qué juegos tiene cada espacio para jugar ahí, sus fotos y su menú.</p>
+<ul class="facts">
+<li><svg class="ic"><use href="#i-dice"/></svg>Se juega aquí</li>
+<li><svg class="ic"><use href="#i-flag"/></svg>Vende juegos</li>
+<li><svg class="ic"><use href="#i-cup"/></svg>Comida y bebida</li>
+<li><svg class="ic"><use href="#i-cal"/></svg>Eventos para apartar tu lugar</li>
+</ul>
+<a class="btn btn--yellow" href="../lugares/">Ver tiendas y dónde jugar <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+</div>
+
+<div class="radar" aria-hidden="true">
+<div class="radar__rings"><i></i><i></i><i></i></div>
+<span class="radar__you"><img src="../assets/meeple/amarillo.png" alt=""></span>
+<span class="pinlogo p1" style="--c:#2F7F6F">LF</span>
+<span class="pinlogo p2" style="--c:#C95B49">DA</span>
+<span class="pinlogo p3" style="--c:#3D3590">CT</span>
+<span class="pinlogo p4" style="--c:#E9A23B">MR</span>
+<span class="pinlogo p5 pinlogo--group">3</span>
+<div class="place place--a">
+<span class="place__logo" style="--c:#2F7F6F">LF</span>
+<span><b>La Loseta Feliz</b><small>Espacio de juegos · 900 m</small><span class="place__open">Abierto ahora</span></span>
+<span class="chips"><em>Se juega aquí</em><em>Comida y bebida</em></span>
+</div>
+<div class="place place--b">
+<span class="place__logo" style="--c:#C95B49">DA</span>
+<span><b>El Dado Amable</b><small>Tienda · 1.8 km</small></span>
+<span class="chips"><em>Vende juegos</em><em>Se juega aquí</em></span>
+</div>
+</div>
+</div>
+<p class="wrap sample sample--dark">Lugares de ejemplo.</p>
+</section>
+
+<!-- ============ Meeples ============ -->
+<section class="quiz" aria-labelledby="quiz">
+<div class="wrap quiz__in">
+<div class="quiz__copy">
+<p class="kicker kicker--plain">Nuevo · Quiz</p>
+<h2 id="quiz">¿Qué meeple eres?</h2>
+<p>Seis preguntas rápidas sobre cómo juegas. Hay 14 colores, y cada uno juega distinto. Compártelo en tus historias.</p>
+<a class="btn" href="../meeple/?src=landing">Descúbrelo <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+</div>
+<ul class="parade" aria-label="Los 14 meeples">
+<li><img src="../assets/meeple/rojo.png" alt="Rojo"></li>
+<li><img src="../assets/meeple/naranja.png" alt="Naranja"></li>
+<li><img src="../assets/meeple/amarillo.png" alt="Amarillo"></li>
+<li><img src="../assets/meeple/verde.png" alt="Verde"></li>
+<li><img src="../assets/meeple/azul.png" alt="Azul"></li>
+<li><img src="../assets/meeple/morado.png" alt="Morado"></li>
+<li><img src="../assets/meeple/rosa.png" alt="Rosa"></li>
+<li><img src="../assets/meeple/blanco.png" alt="Blanco"></li>
+<li><img src="../assets/meeple/gris.png" alt="Gris"></li>
+<li><img src="../assets/meeple/negro.png" alt="Negro"></li>
+<li><img src="../assets/meeple/cafe.png" alt="Café"></li>
+<li><img src="../assets/meeple/celeste.png" alt="Celeste"></li>
+<li><img src="../assets/meeple/fucsia.png" alt="Fucsia"></li>
+<li><img src="../assets/meeple/mantequilla.png" alt="Mantequilla"></li>
+</ul>
+</div>
+</section>
+
+<!-- ============ Reglas ============ -->
+<section class="rules" aria-labelledby="reglas">
+<div class="wrap">
+<div class="head">
+<p class="kicker kicker--plain">Información a la mano</p>
+<h2 id="reglas">Reglas claras para cada partida.</h2>
+</div>
+<div class="rules__grid">
+<div class="rule"><span class="rule__ic"><svg class="ic"><use href="#i-pin"/></svg></span><h3>Siempre en un lugar público</h3><p>Tus puntos de encuentro son lugares públicos, nunca una dirección particular. Puedes tener hasta tres.</p></div>
+<div class="rule"><span class="rule__ic"><svg class="ic"><use href="#i-cash"/></svg></span><h3>El dinero, en persona</h3><p>Meeplo no retiene dinero ni media en disputas. Paga solo al tenerlo: nunca envíes dinero por adelantado.</p></div>
+<div class="rule"><span class="rule__ic"><svg class="ic"><use href="#i-flag"/></svg></span><h3>Reporta y bloquea</h3><p>Si algo no se ve bien, reporta el anuncio o a la persona. También puedes bloquear a quien quieras.</p></div>
+</div>
+<div class="docs">
+<a href="../privacidad/"><b>Tus datos y tu privacidad</b><small>Qué tratamos, para qué y con quién.</small><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a>
+<a href="../terminos/"><b>Cómo funciona Meeplo</b><small>Condiciones del servicio y de la comunidad.</small><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a>
+<a href="../eliminar-cuenta/"><b>Eliminar cuenta y datos</b><small>Desde la app o mediante solicitud externa.</small><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a>
+<a href="../derechos/"><b>Decide sobre tus datos</b><small>Acceso, rectificación, cancelación y oposición.</small><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a>
+</div>
+</div>
+</section>
+
+<!-- ============ Descarga ============ -->
+<section class="final" id="descargar" aria-labelledby="final">
+<div class="wrap">
+<div class="final__card">
+<div class="final__copy">
+<h2 id="final">Que siga <em>el juego.</em></h2>
+<p>Descarga Meeplo y dale una nueva historia a ese juego que ya no sacas a mesa.</p>
+<div class="stores stores--dark" data-stores>
+<a class="store store--apple store--light" data-platform="ios" href="https://apps.apple.com/mx/app/meeplo/id6824672527">
+<svg class="store__ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.05 12.54c.03 3.08 2.7 4.1 2.73 4.12-.02.07-.43 1.47-1.41 2.92-.85 1.25-1.73 2.49-3.12 2.52-1.37.03-1.81-.81-3.38-.81-1.56 0-2.05.78-3.35.84-1.34.05-2.36-1.35-3.22-2.59-1.75-2.53-3.08-7.16-1.28-10.29.9-1.55 2.5-2.53 4.24-2.56 1.32-.03 2.57.9 3.38.9.81 0 2.33-1.11 3.92-.95.66.03 2.52.27 3.71 2.01-.1.06-2.24 1.3-2.22 3.89ZM14.49 4.96c.72-.87 1.21-2.08 1.08-3.29-1.04.04-2.3.69-3.05 1.56-.67.76-1.25 1.98-1.09 3.15 1.16.09 2.34-.59 3.06-1.42Z"/></svg>
+<span><small>Descárgala en</small><strong>App Store</strong></span></a>
+<a class="store store--android" data-platform="android" href="https://play.google.com/store/apps/details?id=com.meeplo.meeploapp">
+<svg class="store__ic" viewBox="0 0 24 26" aria-hidden="true"><path fill="#4285f4" d="M1 1.2v23.6L13 13Z"/><path fill="#34a853" d="m1 1.2 15.1 8.7L13 13Z"/><path fill="#fbbc04" d="m16.1 9.9 5.1 2.9c.8.5.8 1.1 0 1.6l-5.1 2.9L13 13Z"/><path fill="#ea4335" d="M1 24.8 16.1 17.3 13 13Z"/></svg>
+<span><small>Disponible en</small><strong>Google Play</strong></span></a>
+</div>
+<p class="fine fine--dark">COMPRA · VENDE · JUEGA</p>
+</div>
+<div class="final__art" aria-hidden="true">
+<span class="final__sun"></span>
+<img class="final__meeple" src="../assets/meeplo.png" width="228" height="228" alt="">
+<i class="spark s1">✦</i><i class="spark s2">✧</i><i class="spark s3">✦</i>
+</div>
+</div>
+</div>
+</section>
+</main>
+
+<footer class="foot">
+<div class="wrap foot__grid">
+<div class="foot__brand">
+<a class="brand" href="../"><img src="../assets/meeplo.png" width="36" height="36" alt=""><span>meeplo</span></a>
+<p>Más partidas. Nuevas historias.</p>
+<div class="social">
+<a href="https://www.instagram.com/meeplo.app/" target="_blank" rel="noopener noreferrer"><img src="../assets/instagram.png" width="18" height="18" alt="">Instagram</a>
+<a href="https://www.facebook.com/profile.php?id=61595724433971" target="_blank" rel="noopener noreferrer"><img src="../assets/facebook.png" width="18" height="18" alt="">Facebook</a>
+<a href="https://www.tiktok.com/@meeplo.app" target="_blank" rel="noopener noreferrer"><img src="../assets/tiktok.svg" width="18" height="18" alt="">TikTok</a>
+</div>
+</div>
+<nav aria-label="Meeplo"><b>Meeplo</b><a href="../buscar/">Juegos en venta</a><a href="../lugares/">Lugares</a><a href="#como-funciona">Cómo funciona</a><a href="../meeple/?src=landing">¿Qué meeple eres?</a></nav>
+<nav aria-label="Ayuda"><b>Ayuda</b><a href="../soporte/">Soporte</a><a href="../comunidad/">Reglas de comunidad</a><a href="../eliminar-cuenta/">Eliminar cuenta</a></nav>
+<nav aria-label="Legal"><b>Legal</b><a href="../privacidad/">Aviso de privacidad</a><a href="../aviso-simplificado/">Aviso simplificado</a><a href="../terminos/">Términos y condiciones</a><a href="../derechos/">Derechos sobre tus datos</a></nav>
+</div>
+<div class="wrap foot__base"><span>iOS y Android · México · 18+</span><span>Versión 1.13 · <time datetime="2026-12-19">19 de diciembre de 2026</time></span></div>
+</footer>
+
+<script src="../assets/listing-rules.js"></script>
+<script src="../assets/catalog-rules.js"></script>
+<script src="./rediseno.js"></script>
+</body>
+</html>
