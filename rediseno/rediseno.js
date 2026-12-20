@@ -109,6 +109,44 @@
     calm.addEventListener("change", play);
   }
 
+  // «La vida de un juego»: la sección se queda fija y cambia de escena al bajar. Sin esto, las escenas se leen
+  // como lista. En pantallas muy bajas (un teléfono acostado) también se queda como lista.
+  const story = document.querySelector("[data-story]");
+  const roomy = matchMedia("(min-height: 520px)");
+  if (story && roomy.matches) {
+    const SCENES = 5;
+    const track = story.querySelector(".story__track");
+    story.classList.add("is-pinned");
+    let scene = 0;
+    let frame = 0;
+    const progress = () => {
+      const total = track.offsetHeight - innerHeight;
+      return Math.min(1, Math.max(0, -track.getBoundingClientRect().top / Math.max(1, total)));
+    };
+    const update = () => {
+      frame = 0;
+      const p = progress();
+      story.style.setProperty("--p", p.toFixed(4));
+      const next = Math.min(SCENES, Math.floor(p * SCENES) + 1);
+      if (next !== scene) { scene = next; story.dataset.ch = String(scene); }
+    };
+    addEventListener("scroll", () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
+    addEventListener("resize", update);
+    update();
+
+    // Ir a una escena: al centro de su tramo.
+    const goTo = (n) => {
+      const total = track.offsetHeight - innerHeight;
+      const top = track.getBoundingClientRect().top + scrollY + total * ((n - 0.5) / SCENES);
+      scrollTo({ top, behavior: calm.matches ? "auto" : "smooth" });
+    };
+    for (const b of story.querySelectorAll("[data-go]")) b.addEventListener("click", () => goTo(Number(b.dataset.go)));
+    // Con teclado, un enlace de una escena que no se ve la trae a la vista.
+    for (const c of story.querySelectorAll("[data-chap]")) {
+      c.addEventListener("focusin", () => { if (story.dataset.ch !== c.dataset.chap) goTo(Number(c.dataset.chap)); });
+    }
+  }
+
   // «En venta ahora»: los anuncios reales, del mismo catálogo público que /buscar/ (browse_catalog_page, sin cuenta).
   // Si no responde, la sección y la cifra se van: el sitio nunca muestra anuncios inventados. Solo una copia de
   // demostración (data-demo) cambia la falla por juegos de ejemplo, marcados como tales.
@@ -223,14 +261,140 @@
     updateNav();
   }
 
-  // Los meeples del quiz brincan al tocarlos.
-  for (const m of document.querySelectorAll(".parade li")) {
-    m.addEventListener("pointerdown", () => {
+  // Los 14 meeples del quiz: se apilan en una charola y se pueden agarrar y lanzar. Cada uno es un círculo con
+  // gravedad, rebote y un poco de giro. La pila se calcula antes de dibujarla, así nunca empiezan escondidos;
+  // al entrar en pantalla brincan una vez. Con movimiento reducido se quedan quietos en su pila.
+  const tray = document.querySelector("[data-pile]");
+  if (tray) {
+    const GRAVITY = 2600;       // px/s²
+    const BOUNCE = 0.32;
+    const AIR = 0.25;           // pérdida de velocidad por segundo en el aire
+    const SPIN_DRAG = 1.6;
+    const STEP = 1 / 240;
+    const MAX_THROW = 2800;
+    let seed = 11;
+    const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    tray.classList.add("is-live");
+    for (const img of tray.querySelectorAll("img")) img.src = img.getAttribute("src").replace("/meeple/", "/meeple/recorte/");
+    const bodies = [...tray.querySelectorAll("li")].map((el) => ({ el, x: 0, y: 0, vx: 0, vy: 0, a: 0, w: 0 }));
+    let W = 0, H = 0, size = 0, r = 0;
+    let held = null, grab = { x: 0, y: 0, t: 0 }, frame = 0, last = 0, quiet = 0;
+
+    const measure = () => {
+      W = tray.clientWidth; H = tray.clientHeight;
+      size = Math.round(Math.min(W / 4.4, H / 3, 130));
+      r = size * 0.43;
+      tray.style.setProperty("--size", size + "px");
+    };
+    const draw = () => {
+      for (const b of bodies) b.el.style.transform = `translate(${(b.x - size / 2).toFixed(1)}px, ${(b.y - size / 2).toFixed(1)}px) rotate(${b.a.toFixed(3)}rad)`;
+    };
+    const step = (dt) => {
+      const air = Math.exp(-AIR * dt), spin = Math.exp(-SPIN_DRAG * dt);
+      for (const b of bodies) {
+        if (b === held) continue;
+        b.vy += GRAVITY * dt;
+        b.vx *= air; b.vy *= air; b.w *= spin;
+        b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.w * dt;
+      }
+      for (let pass = 0; pass < 3; pass++) {
+        for (let i = 0; i < bodies.length; i++) {
+          const A = bodies[i];
+          if (A !== held) {
+            if (A.y > H - r) { A.y = H - r; if (A.vy > 0) A.vy *= -BOUNCE; A.vx *= 0.96; A.w = A.w * 0.8 + (A.vx / r) * 0.2; }
+            if (A.y < r - H) A.y = r - H;
+            if (A.x < r) { A.x = r; if (A.vx < 0) A.vx *= -BOUNCE; }
+            if (A.x > W - r) { A.x = W - r; if (A.vx > 0) A.vx *= -BOUNCE; }
+          }
+          for (let k = i + 1; k < bodies.length; k++) {
+            const B = bodies[k];
+            const dx = B.x - A.x, dy = B.y - A.y, d2 = dx * dx + dy * dy, min = 2 * r;
+            if (d2 >= min * min || d2 < 0.0001) continue;
+            const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, over = min - d;
+            const ma = A === held ? 0 : 1, mb = B === held ? 0 : 1, sum = ma + mb;
+            if (!sum) continue;
+            A.x -= nx * over * ma / sum; A.y -= ny * over * ma / sum;
+            B.x += nx * over * mb / sum; B.y += ny * over * mb / sum;
+            const rel = (B.vx - A.vx) * nx + (B.vy - A.vy) * ny;
+            if (rel < 0) {
+              const j = (-(1 + BOUNCE) * rel) / sum;
+              A.vx -= j * nx * ma; A.vy -= j * ny * ma; B.vx += j * nx * mb; B.vy += j * ny * mb;
+              const slide = (B.vx - A.vx) * -ny + (B.vy - A.vy) * nx;
+              A.w += (slide / r) * 0.12 * ma; B.w -= (slide / r) * 0.12 * mb;
+            }
+          }
+        }
+      }
+    };
+    // Una pila natural: se sueltan uno tras otro y se deja correr el tiempo antes de dibujar.
+    const settle = () => {
+      measure();
+      bodies.forEach((b, i) => {
+        b.x = r + rand() * (W - 2 * r); b.y = -i * r * 1.6 - r;
+        b.vx = (rand() - 0.5) * 300; b.vy = 0; b.a = (rand() - 0.5) * 5; b.w = (rand() - 0.5) * 8;
+      });
+      for (let i = 0; i < 2400; i++) step(STEP);
+      for (const b of bodies) { b.vx = b.vy = b.w = 0; }
+      draw();
+    };
+    const loop = (now) => {
+      const dt = Math.min(0.05, (now - last) / 1000 || 0);
+      last = now;
+      for (let t = 0; t < dt; t += STEP) step(STEP);
+      draw();
+      const moving = held || bodies.some((b) => Math.abs(b.vx) + Math.abs(b.vy) > 12);
+      quiet = moving ? 0 : quiet + dt;
+      frame = quiet > 0.6 ? 0 : requestAnimationFrame(loop);
+    };
+    const wake = () => { quiet = 0; if (!frame) { last = performance.now(); frame = requestAnimationFrame(loop); } };
+    const hop = () => {
       if (calm.matches) return;
-      m.classList.remove("hop");
-      void m.offsetWidth;
-      m.classList.add("hop");
+      for (const b of bodies) { b.vy = -(900 + rand() * 900); b.vx += (rand() - 0.5) * 500; b.w += (rand() - 0.5) * 14; }
+      wake();
+    };
+
+    settle();
+    new IntersectionObserver((entries, seen) => {
+      if (entries.some((e) => e.isIntersecting)) { seen.disconnect(); setTimeout(hop, 250); }
+    }, { threshold: 0.5 }).observe(tray);
+    new ResizeObserver(() => {
+      const w = W;
+      measure();
+      if (w && Math.abs(w - tray.clientWidth) > 1) { for (const b of bodies) b.x = Math.min(W - r, Math.max(r, b.x)); wake(); }
+    }).observe(tray);
+
+    // Agarrar y lanzar.
+    const point = (e) => { const box = tray.getBoundingClientRect(); return { x: e.clientX - box.left, y: e.clientY - box.top }; };
+    tray.addEventListener("pointerdown", (e) => {
+      if (calm.matches) return;
+      const li = e.target.closest("li");
+      if (!li) { hop(); return; }
+      held = bodies.find((b) => b.el === li);
+      li.setPointerCapture(e.pointerId);
+      const p = point(e);
+      grab = { x: p.x, y: p.y, t: performance.now() };
+      held.vx = held.vy = 0;
+      li.style.zIndex = "2";
+      wake();
     });
-    m.addEventListener("animationend", () => m.classList.remove("hop"));
+    tray.addEventListener("pointermove", (e) => {
+      if (!held) return;
+      const p = point(e), now = performance.now(), dt = Math.max(0.008, (now - grab.t) / 1000);
+      held.vx = (p.x - grab.x) / dt; held.vy = (p.y - grab.y) / dt;
+      held.x = Math.min(W - r, Math.max(r, p.x)); held.y = Math.min(H - r, Math.max(r - H, p.y));
+      held.w = held.vx / r * 0.4;
+      grab = { x: p.x, y: p.y, t: now };
+    });
+    const release = () => {
+      if (!held) return;
+      const speed = Math.hypot(held.vx, held.vy);
+      if (speed > MAX_THROW) { held.vx *= MAX_THROW / speed; held.vy *= MAX_THROW / speed; }
+      if (performance.now() - grab.t > 90) { held.vx = 0; held.vy = 0; }
+      held.el.style.zIndex = "";
+      held = null;
+      wake();
+    };
+    tray.addEventListener("pointerup", release);
+    tray.addEventListener("pointercancel", release);
   }
 }

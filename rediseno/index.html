@@ -223,6 +223,104 @@
 </div>
 </div>
 
+<!-- ============ Cómo funciona, contado: la vida de un juego ============
+     Con JavaScript la escena se queda fija y cambia al bajar; sin él (o con movimiento reducido en teléfonos
+     pequeños) las cinco escenas se leen como una lista. -->
+<section class="story" id="como-funciona" aria-labelledby="historia" data-story data-ch="1">
+<div class="wrap story__intro">
+<p class="kicker kicker--plain">Cómo funciona</p>
+<h2 id="historia">La vida de un juego, <em>en cinco escenas.</em></h2>
+</div>
+<div class="story__track">
+<div class="story__pin">
+<div class="wrap story__grid">
+<div class="story__text">
+<ol class="story__chaps">
+<li class="chap" data-chap="1"><p class="chap__n"><b>01</b> El estante</p><h3>Se jugó dos veces y se quedó en el estante.</h3><p>Casi en cada casa hay uno: un buen juego que ya no sale a la mesa.</p></li>
+<li class="chap" data-chap="2"><p class="chap__n"><b>02</b> El anuncio</p><h3>Unas fotos, un precio y listo.</h3><p>Quien vende fotografía su copia (la caja, los componentes y el reglamento), dice cómo está y pone su precio. Revisamos las fotos y el texto, y en unos segundos aparece para otras personas.</p></li>
+<li class="chap" data-chap="3"><p class="chap__n"><b>03</b> El aviso</p><h3>Alguien cerca lo estaba buscando.</h3><p>Lo tenía en su lista de deseos, y Meeplo le avisa en cuanto alguien lo publica cerca de uno de sus lugares.</p></li>
+<li class="chap" data-chap="4"><p class="chap__n"><b>04</b> El encuentro</p><h3>Un chat, un día y un lugar público.</h3><p>Platican y acuerdan el precio. Quien vende propone día, hora y un lugar público, nunca una dirección particular.</p></li>
+<li class="chap" data-chap="5"><p class="chap__n"><b>05</b> La próxima partida</p><h3>Y el juego vuelve a la mesa.</h3><p>Se revisa en persona, se paga ahí mismo y empieza su siguiente partida. Sin comisiones.</p>
+<div class="chap__cta"><a class="btn" href="../buscar/">Buscar juegos <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn btn--ghost" href="#descargar">Vender el tuyo</a></div></li>
+</ol>
+<div class="story__nav" aria-hidden="true">
+<button type="button" tabindex="-1" data-go="1"><i></i>El estante</button><button type="button" tabindex="-1" data-go="2"><i></i>El anuncio</button><button type="button" tabindex="-1" data-go="3"><i></i>El aviso</button><button type="button" tabindex="-1" data-go="4"><i></i>El encuentro</button><button type="button" tabindex="-1" data-go="5"><i></i>La partida</button>
+</div>
+</div>
+
+<div class="st" aria-hidden="true">
+<div class="st__bg">
+<div class="st__glow"></div>
+<div class="map">
+<svg class="map__streets" viewBox="0 0 100 115" preserveAspectRatio="none">
+<path class="road road--big" d="M-5 40 C 20 44, 45 30, 105 36"/><path class="road road--big" d="M58 -5 C 54 30, 62 70, 50 120"/>
+<path class="road" d="M-5 78 L 105 70"/><path class="road" d="M22 -5 L 30 120"/><path class="road" d="M84 -5 L 78 120"/><path class="road" d="M-5 100 L 105 96"/><path class="road" d="M-5 14 L 105 18"/>
+</svg>
+<i class="map__park"></i><i class="map__park map__park--2"></i>
+</div>
+<div class="table">
+<i class="table__top"></i>
+<span class="board"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+<i class="die die--1"><b></b><b></b><b></b></i><i class="die die--2"><b></b><b></b></i>
+<i class="tcard tcard--1"></i><i class="tcard tcard--2"></i>
+</div>
+<div class="flash"></div>
+</div>
+
+<!-- 1 · el estante -->
+<div class="shelf">
+<i class="shelf__web"></i>
+<span class="spine sp1">Mercado de Cacao</span><span class="spine sp2">Torre de Dados</span><span class="spine sp3">Jardín de Losetas</span>
+<i class="plank plank--a"></i>
+<svg class="shelf__face sf1" viewBox="0 0 100 100"><use href="#box-cosmica"/></svg><svg class="shelf__face sf2" viewBox="0 0 100 100"><use href="#box-tortuga"/></svg>
+<img class="shelf__meeple" src="../assets/meeple/recorte/amarillo.png" alt="">
+<i class="plank plank--b"></i>
+<i class="mote mo1"></i><i class="mote mo2"></i><i class="mote mo3"></i><i class="mote mo4"></i><i class="mote mo5"></i>
+</div>
+
+<!-- 2 · el anuncio -->
+<div class="cam"><i class="cam__c cam__c--1"></i><i class="cam__c cam__c--2"></i><i class="cam__c cam__c--3"></i><i class="cam__c cam__c--4"></i><span class="cam__label"><i></i>Foto 1 de 4</span></div>
+
+<div class="pols">
+<span class="pol pol--1"><svg viewBox="0 0 100 100"><use href="#box-faroles"/></svg><em>Caja frontal</em></span>
+<span class="pol pol--2"><svg viewBox="0 0 100 100" style="color:#48349A"><use href="#box-back"/></svg><em>Caja trasera</em></span>
+<span class="pol pol--3"><span class="pol__parts"><i></i><i></i><i></i><i></i><i></i></span><em>Componentes</em></span>
+<span class="pol pol--4"><span class="pol__doc"><i></i><i></i><i></i><i></i></span><em>Reglamento</em></span>
+</div>
+<div class="tag"><b>$480</b><small>Como nuevo</small></div>
+<div class="okchip"><svg class="ic"><use href="#i-check"/></svg>Publicado</div>
+
+<!-- 3 · el aviso -->
+
+<svg class="route" viewBox="0 0 100 115" preserveAspectRatio="none"><path d="M33 47 C 40 66, 60 60, 72 84"/></svg>
+<i class="ring ring--1"></i><i class="ring ring--2"></i><i class="ring ring--3"></i>
+<span class="buyer"><img src="../assets/meeple/recorte/azul.png" alt=""><i class="buyer__heart"><svg class="ic"><use href="#i-heart"/></svg></i></span>
+<div class="st-notif"><img src="../assets/meeplo.png" alt=""><span><b>Meeplo</b>«Valle de Faroles» está a la venta por $480 cerca de uno de tus lugares.</span><small>ahora</small></div>
+
+<!-- 4 · el encuentro -->
+<div class="st-chat">
+<p class="bub bub--out">¿Sigue disponible?</p>
+<p class="bub bub--in">¡Sí! Está completo, solo se jugó dos veces.</p>
+<div class="meetcard"><small>Encuentro por «Valle de Faroles»</small><b>Sábado · 5:00 p. m.</b><span><svg class="ic"><use href="#i-pin"/></svg>Metro Chilpancingo</span></div>
+<p class="bub bub--out bub--late">¡Va! Nos vemos el sábado en Metro Chilpancingo.</p>
+</div>
+<span class="st-place"><svg class="ic"><use href="#i-pin"/></svg>Metro Chilpancingo · lugar público</span>
+<img class="seller" src="../assets/meeple/recorte/rojo.png" alt="">
+
+<!-- 5 · la próxima partida -->
+
+<img class="player pl1" src="../assets/meeple/recorte/verde.png" alt=""><img class="player pl2" src="../assets/meeple/recorte/rosa.png" alt=""><img class="player pl3" src="../assets/meeple/recorte/naranja.png" alt="">
+<span class="newgame">¡Partida nueva!</span>
+<i class="burst bu1">✦</i><i class="burst bu2">✧</i><i class="burst bu3">✦</i><i class="burst bu4">✧</i>
+
+<!-- el protagonista: la misma caja en todas las escenas -->
+<div class="pbox"><svg viewBox="0 0 100 100"><use href="#box-faroles"/></svg><i class="pbox__dust"></i></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
 <!-- ============ En venta ahora: anuncios reales del catálogo público ============ -->
 <section class="live" aria-labelledby="en-venta" data-live>
 <div class="wrap live__head">
@@ -239,12 +337,12 @@
 <div class="wrap live__foot"><a class="btn btn--ghost" href="../buscar/">Ver todos los juegos <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a><p class="live__note" data-live-note hidden>Juegos de ejemplo: aquí aparecen los anuncios reales del catálogo.</p></div>
 </section>
 
-<!-- ============ Cómo funciona ============ -->
-<section class="how" id="como-funciona" aria-labelledby="como">
+<!-- ============ En la app, paso a paso ============ -->
+<section class="how" id="la-app" aria-labelledby="como">
 <div class="wrap">
 <div class="head">
-<p class="kicker kicker--plain">Cómo funciona</p>
-<h2 id="como">Del estante de alguien a tu mesa, en tres pasos.</h2>
+<p class="kicker kicker--plain">En la app</p>
+<h2 id="como">Del estante de alguien a tu mesa, <em>paso a paso.</em></h2>
 </div>
 <div class="how__grid" data-how>
 <div class="how__side">
@@ -466,7 +564,8 @@
 <p>Seis preguntas rápidas sobre cómo juegas. Hay 14 colores, y cada uno juega distinto. Compártelo en tus historias.</p>
 <a class="btn" href="../meeple/?src=landing">Descúbrelo <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
 </div>
-<ul class="parade" aria-label="Los 14 meeples">
+<div class="quiz__play">
+<ul class="parade" data-pile aria-label="Los 14 meeples">
 <li><img src="../assets/meeple/rojo.png" alt="Rojo"></li>
 <li><img src="../assets/meeple/naranja.png" alt="Naranja"></li>
 <li><img src="../assets/meeple/amarillo.png" alt="Amarillo"></li>
@@ -482,6 +581,8 @@
 <li><img src="../assets/meeple/fucsia.png" alt="Fucsia"></li>
 <li><img src="../assets/meeple/mantequilla.png" alt="Mantequilla"></li>
 </ul>
+<p class="quiz__hint"><svg class="ic" aria-hidden="true"><use href="#i-dice"/></svg>Agarra un meeple y lánzalo.</p>
+</div>
 </div>
 </section>
 
