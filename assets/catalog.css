@@ -1,53 +1,80 @@
-/* The public catalog page (/buscar/), on top of listing.css: the search box, the grid of listings, the pager. */
+/* El catálogo público (/buscar/), sobre listing.css: el buscador, la cuadrícula de anuncios, las páginas y la
+   invitación a la app. Las tarjetas son las mismas de «En venta ahora» en la portada. */
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 
-.catalog-head { padding: 16px 0 8px; max-width: 720px; }
-.catalog-head h1 { font-size: clamp(34px, 4.6vw, 52px); letter-spacing: -1.8px; line-height: 1.08; margin: 0 0 16px; }
-.catalog-head .lead { max-width: 620px; margin-bottom: 24px; }
+/* ---------- La cabecera, con el buscador ---------- */
+.catalog-head { position: relative; margin: clamp(20px, 3vw, 36px) 0 8px; padding: clamp(28px, 4vw, 48px); border-radius: 32px; background: radial-gradient(100% 120% at 100% 0%, var(--plum2), var(--plum) 70%); color: #fff; overflow: hidden; isolation: isolate; }
+.catalog-head::after { content: ""; position: absolute; right: clamp(-40px, -2vw, -10px); bottom: -36px; z-index: -1; width: clamp(150px, 20vw, 250px); aspect-ratio: 1; background: url("/assets/meeple/recorte/amarillo.png") center / contain no-repeat; rotate: -12deg; opacity: .95; }
+.catalog-head .eyebrow { background: var(--yellow); color: #2a0a3d; }
+.catalog-head h1 { font-size: clamp(36px, 5vw, 64px); line-height: 1; letter-spacing: -0.022em; margin: 0 0 16px; max-width: 13em; color: #fff; }
+.catalog-head .lead { max-width: 36em; margin-bottom: 26px; color: #e9e3f2; font-size: 18px; }
+.search { display: flex; gap: 8px; max-width: 640px; padding: 6px; border-radius: 20px; background: var(--card); box-shadow: 0 6px 0 #12051e55; }
+.search input { flex: 1; min-width: 0; min-height: 52px; padding: 0 16px; font: inherit; font-size: 17px; color: var(--ink); background: transparent; border: 0; border-radius: 14px; }
+.search input::placeholder { color: var(--muted); }
+.search input:focus-visible { outline: 3px solid var(--purple); outline-offset: 0; }
+.search button { min-height: 52px; padding: 0 24px; border: 0; border-radius: 14px; background: var(--fill); color: #fff; font: inherit; font-size: 16px; font-weight: 650; cursor: pointer; }
+.search button:hover { background: var(--fill-press); }
+.catalog-head :focus-visible { outline-color: var(--yellow); }
 
-.search { display: flex; gap: 10px; max-width: 620px; }
-.search input { flex: 1; min-width: 0; min-height: 52px; padding: 12px 18px; font: inherit; font-size: 17px; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
-.search input:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
-.search button { min-height: 52px; padding: 0 22px; border: 0; border-radius: 14px; background: var(--purple); color: white; font: inherit; font-size: 15px; font-weight: 650; cursor: pointer; }
-.search button:hover { background: #3933ad; }
+.summary { margin: 28px 0 16px; font-size: 15px; color: var(--muted); min-height: 1.65em; }
 
-.summary { margin: 28px 0 14px; font-size: 14px; color: var(--muted); min-height: 1.65em; }
-
-.results { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px; }
-.card { display: flex; flex-direction: column; height: 100%; color: var(--ink); text-decoration: none; background: var(--card); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
-.card:hover { border-color: #c9c3e6; box-shadow: 0 8px 22px #251e3712; }
+/* ---------- Las tarjetas ---------- */
+.results { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 22px 18px; }
+.card { display: flex; flex-direction: column; height: 100%; padding: 10px 10px 16px; color: var(--ink); text-decoration: none; background: var(--card); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 6px 0 var(--hard); }
+.card:hover { border-color: var(--line-strong); transform: translateY(-5px) rotate(-.6deg); box-shadow: 0 11px 0 var(--hard), 0 24px 40px -24px rgba(37, 30, 55, .45); }
+.results li:nth-child(even) .card:hover { transform: translateY(-5px) rotate(.6deg); }
 .card:focus-visible { outline: 3px solid var(--purple); outline-offset: 3px; }
 /* overflow: hidden keeps a portrait photo from growing the box past 4:3 (aspect-ratio is only a minimum otherwise). */
-.cover { aspect-ratio: 4 / 3; background: #efecff; overflow: hidden; }
+.cover { position: relative; aspect-ratio: 4 / 3; border-radius: 15px; background: var(--paper2); overflow: hidden; }
 .cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.cover.missing { background: #efecff url("/assets/meeplo.png") center / 64px no-repeat; }
-.card-body { padding: 12px 14px 14px; display: flex; flex-direction: column; flex: 1; }
-.card h2 { font-size: 16px; line-height: 1.3; margin: 0 0 4px; font-weight: 700; overflow-wrap: anywhere; }
-.details { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
-.card-price { margin: auto 0 0; font-size: 19px; font-weight: 750; letter-spacing: -0.4px; }
+.cover.missing { background: radial-gradient(circle at 50% 40%, var(--soft), var(--paper2)); }
+.cover.missing::after { content: ""; position: absolute; inset: 0; background: url("/assets/meeple/recorte/morado.png") center / 34% no-repeat; }
+.card-body { padding: 14px 6px 0; display: flex; flex-direction: column; flex: 1; }
+.card h2 { font: 700 17px/1.25 var(--font); letter-spacing: -0.01em; margin: 0 0 4px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.details { margin: 0 0 12px; font-size: 14px; line-height: 1.35; color: var(--muted); }
+.card-price { margin: auto 0 0; font: 800 24px/1 var(--display); letter-spacing: -0.02em; }
 
-.notice { text-align: center; padding: 36px 0 24px; }
-.notice h2 { font-size: 24px; letter-spacing: -0.6px; margin: 0 0 8px; }
+/* ---------- Sin resultados, error, páginas ---------- */
+.notice { text-align: center; margin: 12px 0; padding: 40px 24px; border: 1.5px dashed var(--line-strong); border-radius: 24px; }
+.notice h2 { font-size: 26px; margin: 0 0 8px; }
 .notice p { color: var(--muted); margin: 0; }
 
-.pager { display: flex; justify-content: space-between; gap: 12px; margin: 28px 0 8px; }
-.pager a { padding: 12px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); text-decoration: none; font-weight: 650; font-size: 15px; }
+.pager { display: flex; justify-content: space-between; gap: 12px; margin: 32px 0 8px; }
+.pager a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border: 1.5px solid var(--line-strong); border-radius: 14px; background: var(--card); color: var(--ink); text-decoration: none; font-weight: 650; font-size: 15px; }
+.pager a:hover { border-color: var(--purple); color: var(--purple); }
 .pager a[rel="next"] { margin-left: auto; }
 
-.get-app { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin: 44px 0 40px; padding: 26px 28px; border-radius: 24px; background: var(--plum); color: white; }
-.get-app h2 { font-size: 22px; letter-spacing: -0.6px; margin: 0 0 6px; }
-.get-app p { margin: 0; color: #ffffffc7; font-size: 15px; max-width: 520px; }
+/* ---------- La invitación a la app ---------- */
+.get-app { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin: 56px 0 64px; padding: clamp(24px, 3vw, 36px); border-radius: 28px; background: var(--yellow); color: #2a0a3d; box-shadow: 10px 10px 0 var(--hard); }
+.get-app h2 { font-size: clamp(24px, 2.6vw, 32px); line-height: 1.1; margin: 0 0 8px; }
+.get-app p { margin: 0; color: #4a2a55; font-size: 16px; max-width: 34em; }
 .get-app .stores { flex-shrink: 0; }
-.get-app .store { background: var(--yellow); color: var(--plum); }
-.get-app .store:hover { background: #ffe48a; }
+.get-app .store { background: var(--plum); color: #fff; box-shadow: 0 4px 0 #12051e; }
+.get-app .store:hover { background: var(--plum2); }
+.get-app .store:focus-visible { outline-color: var(--plum); }
 
 @media (max-width: 760px) {
-  .catalog-head h1 { font-size: clamp(30px, 8.5vw, 40px); }
+  .catalog-head { border-radius: 26px; padding: 26px 20px 24px; }
+  .catalog-head::after { display: none; }
+  .catalog-head .lead { font-size: 16px; }
+  .search { border-radius: 18px; }
+  .search input { padding: 0 10px; }
   .search button { padding: 0 16px; }
-  .results { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .card { border-radius: 16px; }
-  .card-body { padding: 10px 11px 12px; }
+  .results { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
+  .card { padding: 7px 7px 12px; border-radius: 18px; box-shadow: 0 4px 0 var(--hard); }
+  .cover { border-radius: 12px; }
+  .card-body { padding: 10px 4px 0; }
   .card h2 { font-size: 15px; }
-  .card-price { font-size: 17px; }
-  .get-app { flex-direction: column; align-items: flex-start; padding: 22px 20px; }
+  .details { font-size: 13px; }
+  .card-price { font-size: 20px; }
+  .lbadge { left: 7px; top: 7px; font-size: 11px; padding: 3px 8px; }
+  .get-app { flex-direction: column; align-items: stretch; box-shadow: 6px 6px 0 var(--hard); }
+  .get-app .stores { display: grid; grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 380px) {
+  .get-app .stores { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card { transition: transform .25s cubic-bezier(.2, .9, .3, 1.3), box-shadow .25s ease, border-color .15s ease; }
+  .pager a { transition: border-color .15s ease, color .15s ease; }
 }

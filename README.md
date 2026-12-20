@@ -5,6 +5,47 @@ and Android App Links), the public listing page, the public store page, the dire
 publisher pages. Plain HTML, CSS and JavaScript, no build step,
 deployed by GitHub Pages from `main`.
 
+## The look — `assets/brand.css`
+
+Every page shares one look (decided 2026-12-20): the display font for titles, Bricolage Grotesque (the one Meeplo's
+Instagram posts and videos use; OFL, served from `assets/fonts/`, latin subset, never from Google), the brand colours as
+variables with a dark version that follows the phone or computer, the sticky header with its phone menu, the footer
+(with the social profiles and the legal links) and the buttons. Each page loads `assets/brand.css` first and then the
+styles of its family, which only use those variables:
+
+| Family | Pages | Styles on top of `brand.css` |
+| --- | --- | --- |
+| The home page | `index.html` | `assets/home.css`, `assets/home.js` |
+| Texts | the legal pages (current and archived), `soporte/`, `derechos/`, `baja/` | `assets/site.css` |
+| Shared links | `/l/`, `/buscar/`, `/lugares/`, `/t/`, `/j/`, `/e/`, `404.html` | `assets/listing.css`, then `catalog.css`, `places.css`, `store.css`, `guide.css` |
+
+- **Colours** live only in `brand.css`'s variables (`--paper`, `--ink`, `--purple` for text, `--fill` for filled
+  buttons, `--soft`, `--hard` for the hard offset shadow…). A new rule uses them, never a hex value, or it breaks in dark
+  mode; the exceptions are what keeps its colour in both (a store's or guide's own colour, the yellow price sticker,
+  the condition badges in the app's colours).
+- **The header and the footer are written into each page** (there is no build step). To change a link, change it in
+  every page that has it: `grep -rl 'class="top"' --include=index.html .` and `404.html`. The legal pages use relative
+  links (`../`, `../../` in an archived version), the others absolute ones. Legal pages also carry a row of tabs
+  between the texts (`.legal-tabs`), and their footer keeps their own version line and «Versión anterior» link.
+  **Whatever writes a new legal version from the master texts must write this markup** (copy it from
+  `privacidad/index.html`, and an archived version's from `privacidad/1.11/index.html`), with `brand.css` before
+  `site.css` and `brand.js` before `</body>`. A page that still comes with the old `<header>` and `<footer>` is styled
+  by a fallback in `site.css`, so it does not break, but it loses the menu, the tabs and the footer's links.
+- `assets/brand.js` (every page): «Descargar la app» goes straight to the phone's store, the phone menu closes on a
+  link, outside or Escape, the header gets its line once the page moves, and a legal page's index starts open on wide
+  screens and marks the section being read.
+- **The legal texts are never touched by a change of look**: only the header, the footer and the styles change; a
+  check that compares every page's `<main>` with `git show HEAD:<file>` is the way to prove it.
+
+**The home page** is a window onto the market: a search box that goes to `/buscar/?q=`, how many games are for sale
+now and «En venta ahora», twelve real listings from `browse_catalog_page` (the catalog's function; the section is
+hidden if it does not answer), a phone that draws the app with its own words, «La vida de un juego» (the section stays
+put while one box goes through five scenes: shelf, listing, notice, meetup, next game; without JavaScript it reads as
+a list), the places, the quiz with the 14 meeples (cut out in `assets/meeple/recorte/`; with JavaScript they fall,
+pile up and can be thrown) and the rules. Everything drawn is invented (boxes, people, reviews, places) and says
+«de ejemplo»; nothing shows real game art. With *reduce motion* nothing moves. On localhost, `?env=staging` reads
+staging.
+
 ## «¿Qué meeple eres?» — `/meeple/`
 
 A six-question quiz for Instagram (which of the 14 meeple colours you are, with funny board-game lines),
@@ -35,7 +76,7 @@ key, and never writes.
   URLs, the app's Spanish labels). Tested: `node --test`, run from the repository root (Node 22 or later finds `tests/*.test.mjs` itself).
 - `assets/listing.js` — the page: the request, rendering, the banner and the sheet. The backends are at
   the top; `?env=staging` or `?env=local` switch them **only on localhost**.
-- `assets/listing.css` — the page's styles (also the 404 page's).
+- `assets/listing.css` — the page's styles (also the 404 page's), on top of `assets/brand.css`.
 - `404.html` — the generic page for unknown paths; it redirects the old link form `/l/<uuid>` to `/l/?id=`,
   and a store's link `/t/<slug>` to `/t/?s=<slug>`.
 
