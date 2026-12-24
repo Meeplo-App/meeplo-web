@@ -8,11 +8,14 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  // ==== INDEXING SWITCH ==========================================================================================
-  // true: search engines must not index /j/ and /e/ — the pages add <meta name="robots" content="noindex"> and the
-  // Worker sends `X-Robots-Tag: noindex`. It stays true until the legal texts 1.10 are published (design §9, A.3.8).
-  // Then set it to false, run `node --test`, merge and deploy the Worker again (README, «Guides and publishers»).
-  var NOINDEX = true;
+  // ==== INDEXING SWITCHES ========================================================================================
+  // true: search engines must not index the page — it adds <meta name="robots" content="noindex"> and the Worker
+  // sends `X-Robots-Tag: noindex`. After changing one: `node --test tests/`, merge and deploy the Worker again
+  // (README, «Guides and publishers»).
+  // /j/, the guides: open. The terms in force say a guide's page may appear in search engines (1.14, section 13).
+  var NOINDEX_GUIDES = false;
+  // /e/, the publishers' pages: closed until the owner opens them, though the same paragraph covers them.
+  var NOINDEX_PUBLISHERS = true;
   // ===============================================================================================================
 
   var SITE = "https://meeplo.com.mx";
@@ -334,7 +337,8 @@
   }
 
   return {
-    NOINDEX: NOINDEX,
+    NOINDEX_GUIDES: NOINDEX_GUIDES,
+    NOINDEX_PUBLISHERS: NOINDEX_PUBLISHERS,
     METRICS: METRICS,
     PUBLISHER_METRICS: PUBLISHER_METRICS,
     normalizeSlug: normalizeSlug,

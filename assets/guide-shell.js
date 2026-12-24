@@ -128,8 +128,9 @@
     meta.content = content;
   }
 
-  // The title, description and canonical address of what loaded; noindex while the switch in guide-rules.js says so.
-  function setSearchTags(title, description, url) {
+  // The title, description and canonical address of what loaded; noindex while the page's switch in guide-rules.js
+  // (`closed`) says so.
+  function setSearchTags(title, description, url, closed) {
     document.title = title;
     setMeta("name", "description", description);
     setMeta("property", "og:title", title);
@@ -138,7 +139,7 @@
     var link = document.querySelector('link[rel="canonical"]');
     if (!link) { link = document.createElement("link"); link.rel = "canonical"; document.head.appendChild(link); }
     link.href = url;
-    if (rules.NOINDEX) noindex();
+    if (closed) noindex();
   }
 
   function noindex() { setMeta("name", "robots", "noindex"); }

@@ -126,10 +126,28 @@ test('route reads a guide and a publisher, and only with valid slugs', () => {
   assert.deepEqual(routeAll('/t/', '?s=dados-meeples'), { kind: 'store', slug: 'dados-meeples' });
 });
 
-test('every answer under /j/ and /e/ is noindex while the switch is on, and nothing else', () => {
-  for (const path of ['/j/', '/j/index.html', '/e/', '/j']) assert.equal(preview.robotsTag(path, guideRules), 'noindex', path);
-  for (const path of ['/l/', '/t/', '/', '/jugar/', '/editoriales/']) assert.equal(preview.robotsTag(path, guideRules), null, path);
-  assert.equal(preview.robotsTag('/j/', { ...guideRules, NOINDEX: false }), null);
+const robots = (path, search = '', missing = false, rules = guideRules) => preview.robotsTag(path, search, rules, missing);
+
+test('a guide may be indexed; an address with no guide behind it may not', () => {
+  assert.equal(robots('/j/', '?s=azul'), null);
+  assert.equal(robots('/j/', '?s=azul&o=ig_editorialx'), null);
+  assert.equal(robots('/j/', '?s=no-existe', true), 'noindex', 'unknown, hidden or out of its dates');
+  for (const search of ['', '?s=', '?s=dos--guiones', '?s=' + 'a'.repeat(41)]) assert.equal(robots('/j/', search), 'noindex', search);
+  assert.equal(robots('/j'), 'noindex');
+  assert.equal(robots('/j/', '?s=azul', false, { ...guideRules, NOINDEX_GUIDES: true }), 'noindex', 'the switch closes them all');
+});
+
+test('a publisher\'s page stays out while its switch is on, and no other page is touched', () => {
+  assert.equal(robots('/e/', '?s=editorial-de-prueba'), 'noindex');
+  assert.equal(robots('/e/', '?s=editorial-de-prueba', false, { ...guideRules, NOINDEX_PUBLISHERS: false }), null);
+  for (const path of ['/l/', '/t/', '/', '/jugar/', '/editoriales/']) assert.equal(robots(path), null, path);
+});
+
+test('only an answer that says NOT_FOUND means the guide is missing', () => {
+  assert.equal(preview.saysNotFound(400, '{"code":"P0001","message":"NOT_FOUND"}'), true);
+  assert.equal(preview.saysNotFound(500, 'NOT_FOUND'), false);
+  assert.equal(preview.saysNotFound(400, '{"message":"statement timeout"}'), false);
+  assert.equal(preview.saysNotFound(404, undefined), false);
 });
 
 test('a guide previews its first official photo, with the credit in its description', () => {
