@@ -224,7 +224,7 @@ jugar») and from every place's page.
 - **Trying it locally:** `?env=staging` or `?env=local` (with `&port=55321` for a UI-test lane), only on localhost; the
   store page takes the same parameters.
 
-## Game guides and publishers — `/j/?s=<slug>` and `/e/?s=<slug>` (P164, not indexed yet)
+## Game guides and publishers — `/j/?s=<slug>` and `/e/?s=<slug>` (P164)
 
 The links Meeplo and the publishers share for a game guide («ficha») and a publisher («editorial»): Meeplo-iOS
 migration 092, its interface in *Contrato-editoriales.md* and the design *Meeplo · Editoriales: diseño* §6 and §9.
@@ -252,11 +252,18 @@ the server reads it (lower case, `-` as `_`) when it fits `^[a-z0-9_]{0,32}$`, e
 publisher sends `o=ficha`. The canonical address, and the link the share button shares, drop every parameter:
 `https://meeplo.com.mx/j/?s=<slug>`, `https://meeplo.com.mx/e/?s=<slug>`.
 
-**Indexing — one switch.** `NOINDEX` at the top of `assets/guide-rules.js` is `true` **until the legal texts 1.10 are
-published** (design §9, A.3.8). While it is, both pages add `<meta name="robots" content="noindex">` in every state and
-the Worker sends `X-Robots-Tag: noindex` on every answer under `/j/` and `/e/`. To open them to search engines: set it to
-`false` (and update the test that pins it), `node --test`, merge, deploy the Worker again, and add `/j/` and `/e/` to
-the sitemap (Meeplo-iOS's `sitemap` Edge Function). Until then neither page is in the sitemap.
+**Indexing — one switch per page,** at the top of `assets/guide-rules.js`:
+
+- `NOINDEX_GUIDES` is `false`: Google may show a guide. The terms in force say so (1.14, section 13: a guide's page
+  «puede aparecer en buscadores como Google», with a sample of the game's listings). Only a guide that exists and shows
+  today: `guide.js` adds `noindex` to *not available* and *generic*, and the Worker sends `X-Robots-Tag: noindex` for an
+  address with no slug, a malformed one, or one the database answers `NOT_FOUND` for (unknown, hidden, out of its dates).
+  A backend that is slow or fails does not count as missing. The title and description never name a seller.
+- `NOINDEX_PUBLISHERS` is `true`: the publishers' pages stay out until the owner opens them. The page adds the meta tag
+  and the Worker the header, on every answer under `/e/`.
+
+After changing one: update the test that pins it, `node --test tests/`, merge, and deploy the Worker again. The guides'
+addresses are in the sitemap since Meeplo-iOS migration 138 (its `sitemap` Edge Function); the publishers' are not.
 
 - `assets/guide-rules.js` — pure rules for both pages and the Worker (slugs, the source, addresses, the app's scheme,
   the counts' body, labels, card pictures, titles and descriptions), tested with `node --test`
@@ -309,8 +316,8 @@ JavaScript, and GitHub Pages serves one static page for every `?id=`, so without
   `og:image:alt`, else Meeplo's image; a publisher's is its logo, else Meeplo's image, **never a listing's photo**.
   `GUIDE_PREVIEW_LISTING_PHOTO` at the top of `worker/preview.js` stays `false`: the owner chose Meeplo's image on
   2026-11-30 (official photos or Meeplo's image only, as the legal session recommended); `true` would use the newest
-  listing's photo when a guide has no official one, as design §9 first said. While `NOINDEX` in `guide-rules.js` is on,
-  every answer under `/j/` and `/e/` carries `X-Robots-Tag: noindex`. Official photos have no small copy like a
+  listing's photo when a guide has no official one, as design §9 first said. Which answers carry
+  `X-Robots-Tag: noindex` is in *Indexing* above. Official photos have no small copy like a
   listing's 640 px card, so publishers' photos should be uploaded reasonably small (WhatsApp may skip a large image).
 - **When anything fails** (an unknown, sold or hidden listing or store, a timeout of 1.5 s, an error) the page goes out
   exactly as GitHub Pages served it. Every visitor gets the same HTML; nothing depends on the user agent.

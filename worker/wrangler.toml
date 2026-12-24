@@ -7,8 +7,8 @@ compatibility_date = "2026-11-01"
 workers_dev = false
 
 # Only these paths run the Worker; every other page goes straight to GitHub Pages through Cloudflare. /j/ (a game
-# guide) and /e/ (a publisher) since P164; while assets/guide-rules.js says NOINDEX their answers carry
-# X-Robots-Tag: noindex.
+# guide) and /e/ (a publisher) since P164; a publisher's page, and a guide that does not exist, carry
+# X-Robots-Tag: noindex (assets/guide-rules.js, preview.js).
 routes = [
   { pattern = "meeplo.com.mx/l/*", zone_name = "meeplo.com.mx" },
   { pattern = "meeplo.com.mx/t/*", zone_name = "meeplo.com.mx" },

@@ -18,8 +18,9 @@ const mareas = {
   publisher_url: 'https://example.com/preventa-mareas', release_date: '2027-01-09', release_status: 'preorder',
 };
 
-test('the indexing switch is on until the legal texts 1.10 are published', () => {
-  assert.equal(rules.NOINDEX, true);
+test('search engines may index the guides, and not the publishers\' pages yet', () => {
+  assert.equal(rules.NOINDEX_GUIDES, false);
+  assert.equal(rules.NOINDEX_PUBLISHERS, true);
 });
 
 test('slugs follow the database: a guide up to 40, a publisher 3 to 40', () => {

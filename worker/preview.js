@@ -50,10 +50,22 @@ function route(pathname, search, listingRules, storeRules, guideRules) {
   return null;
 }
 
-// "noindex" for every answer under /j/ and /e/ while guide-rules.js says NOINDEX (until the legal texts 1.10 are
-// published), sent as the X-Robots-Tag header, which search engines read without running the page; null otherwise.
-function robotsTag(pathname, guideRules) {
-  return guideRules && guideRules.NOINDEX && /^\/(j|e)(\/|$)/.test(pathname) ? "noindex" : null;
+// The X-Robots-Tag header of an answer, which search engines read without running the page, or null for none:
+//   "noindex" for every answer under /j/ or /e/ while its switch in guide-rules.js is on;
+//   "noindex" for a guide's address with no guide behind it: no slug, a malformed one, or (`missing`) one the
+//   database does not show — unknown, hidden or out of its dates. Its page answers 200, so without the header a
+//   search engine could keep «Esta ficha ya no está disponible.» for any address someone makes up.
+// A backend that is slow or fails is not `missing`: a good guide must not leave the results for that.
+function robotsTag(pathname, search, guideRules, missing) {
+  if (!guideRules) return null;
+  if (/^\/e(\/|$)/.test(pathname)) return guideRules.NOINDEX_PUBLISHERS ? "noindex" : null;
+  if (!/^\/j(\/|$)/.test(pathname)) return null;
+  return guideRules.NOINDEX_GUIDES || missing || !guideRules.parseGuideSlug(search) ? "noindex" : null;
+}
+
+// True when a read's failed answer says the thing does not exist (or is not shown), not that the read went wrong.
+function saysNotFound(status, text) {
+  return status >= 400 && status < 500 && typeof text === "string" && text.indexOf("NOT_FOUND") !== -1;
 }
 
 // The preview of a listing from browse_listing_page's bundle: the card copy of its first photo (640 px, small
@@ -186,6 +198,7 @@ module.exports = {
   guideTags: guideTags,
   publisherTags: publisherTags,
   robotsTag: robotsTag,
+  saysNotFound: saysNotFound,
   GUIDE_PREVIEW_LISTING_PHOTO: GUIDE_PREVIEW_LISTING_PHOTO,
   headEdits: headEdits,
   escapeAttribute: escapeAttribute,

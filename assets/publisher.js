@@ -40,7 +40,8 @@
   }
 
   function fillPublisher(publisher) {
-    shell.setSearchTags(rules.publisherTitle(publisher), rules.publisherDescription(publisher), rules.publisherURL(slug));
+    shell.setSearchTags(rules.publisherTitle(publisher), rules.publisherDescription(publisher), rules.publisherURL(slug),
+                        rules.NOINDEX_PUBLISHERS);
     $("name").textContent = publisher.name;
     $("verified").hidden = !publisher.is_verified;
     $("founder").hidden = !publisher.is_founder;

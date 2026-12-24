@@ -1,8 +1,8 @@
 // Cloudflare Worker in front of GitHub Pages, on meeplo.com.mx/l/*, /t/*, /j/*, /e/* and meeplo.com.mx/sitemap.txt
 // only (wrangler.toml).
 // It serves GitHub Pages' page with the listing's, the store's, the game guide's or the publisher's own preview tags,
-// so a shared link shows its photo, title and price. While guide-rules.js says NOINDEX, every answer under /j/ and
-// /e/ also carries `X-Robots-Tag: noindex`. Whatever goes wrong — an unknown or sold listing, a hidden store or
+// so a shared link shows its photo, title and price. An answer search engines must not keep (a publisher's page while
+// its switch in guide-rules.js is on, a guide that does not exist or is hidden) carries `X-Robots-Tag: noindex`. Whatever goes wrong — an unknown or sold listing, a hidden store or
 // guide, a slow or failing backend — it returns the page exactly as GitHub Pages served it: the worst case is
 // today's generic preview.
 // Every visitor gets the same HTML; nothing depends on who asks (no user-agent checks: that would be cloaking).
@@ -16,11 +16,13 @@ const CACHE_SECONDS = 300;
 const SITEMAP_PATH = "/sitemap.txt";
 const SITEMAP_TIMEOUT_MS = 10000;
 const SITEMAP_CACHE_SECONDS = 3600;
+// What lookUp answers for a guide the database does not show, unlike null, a read that failed.
+const MISSING = "missing";
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    const robots = preview.robotsTag(url.pathname, guideRules);
+    const robots = preview.robotsTag(url.pathname, url.search, guideRules);
     const answer = await serve(request, env, ctx, url);
     return robots ? withRobots(answer, robots) : answer;
   },
@@ -44,6 +46,7 @@ async function serve(request, env, ctx, url) {
     fetch(originRequest(request, url, env, true)),
     lookUp(target, env).catch(() => null),
   ]);
+  if (tags === MISSING) return withRobots(page, preview.robotsTag(url.pathname, url.search, guideRules, true));
   const type = page.headers.get("content-type") || "";
   if (!tags || page.status !== 200 || !type.includes("text/html")) return page;
 
@@ -110,14 +113,15 @@ function originRequest(request, url, env, fresh) {
 
 // The listing's, the store's, the guide's or the publisher's preview tags, or null. Uses the functions the pages
 // themselves call with the publishable key, so nothing new is granted to anyone. Guides and publishers are asked
-// for as the web asks (no p_in_app).
+// for as the web asks (no p_in_app). A guide the database does not show is MISSING.
 async function lookUp(target, env) {
   if (target.kind === "listing") {
     const bundle = await rpc(env, "browse_listing_page", { p_listing_id: target.id });
     return bundle && preview.listingTags(bundle, target.id, listingRules, env.SUPABASE_URL);
   }
   if (target.kind === "guide") {
-    const page = await rpc(env, "browse_game_guide", { p_slug: target.slug });
+    const page = await rpc(env, "browse_game_guide", { p_slug: target.slug }, true);
+    if (page === MISSING) return MISSING;
     return page && preview.guideTags(page, target.slug, guideRules, env.SUPABASE_URL);
   }
   if (target.kind === "publisher") {
@@ -130,7 +134,8 @@ async function lookUp(target, env) {
   return page && preview.storeTags(page, target.slug, storeRules, env.SUPABASE_URL);
 }
 
-async function rpc(env, name, body) {
+// The function's answer, or null when it refuses or fails; with `tellMissing`, MISSING when it says NOT_FOUND.
+async function rpc(env, name, body, tellMissing) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
@@ -144,7 +149,8 @@ async function rpc(env, name, body) {
       body: JSON.stringify(body),
       signal: controller.signal,
     });
-    return response.ok ? await response.json() : null;
+    if (response.ok) return await response.json();
+    return tellMissing && preview.saysNotFound(response.status, await response.text()) ? MISSING : null;
   } finally {
     clearTimeout(timer);
   }

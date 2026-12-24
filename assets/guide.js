@@ -41,7 +41,8 @@
   }
 
   function fillGuide(guide) {
-    shell.setSearchTags(rules.guideTitle(guide), rules.guideDescription(guide), rules.guideURL(slug));
+    shell.setSearchTags(rules.guideTitle(guide), rules.guideDescription(guide), rules.guideURL(slug),
+                        rules.NOINDEX_GUIDES);
     fillPictures(guide);
     fillHero(guide);
     fillFacts(guide);
