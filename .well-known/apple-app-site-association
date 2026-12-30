@@ -5,7 +5,9 @@
         "appIDs": ["5PKMFF36PT.com.meeplo.MeeploApp"],
         "components": [
           { "/": "/l/*", "comment": "A shared listing" },
-          { "/": "/t/*", "comment": "A store's page" }
+          { "/": "/t/*", "comment": "A store's page" },
+          { "/": "/j/*", "comment": "A game guide" },
+          { "/": "/e/*", "comment": "A publisher's page" }
         ]
       }
     ]

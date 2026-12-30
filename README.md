@@ -240,7 +240,11 @@ disponible.») for `NOT_FOUND`, and the *generic* page with no slug or a failed 
 la app» and Deseos open the download sheet; on Android its «Abrir en la app» uses the app's own scheme,
 `com.meeplo.meeploapp://guide/<slug>` or `//publisher/<slug>` (an `intent://` that falls back to the page when the app
 or the route is missing); on iPhone it stays hidden while `IOS_SCHEME_REGISTERED` is false, as on `/l/` and `/t/`.
-`.well-known/` does not list `/j/` or `/e/` yet (design §9: only once most installed builds know the routes).
+With Meeplo installed both links open the app: `/j/*` and `/e/*` are in the Universal Links' components
+(`apple-app-site-association`) and, on Android, in the manifest of the builds that claim them; an older Android build opens
+these pages. The Apple file is the same for every installed iPhone version, and a version before 2.3 does not know the
+routes: it would open without showing the page. So the two components waited until those versions were out of use
+(December 2026). `tests/app-links.test.mjs` pins what the file hands to the app.
 
 **Counts** (platform `web`, fire and forget, every error ignored). A guide (`log_guide_stat`): one `view` per guide and
 browser session (`sessionStorage`, key `meeplo.guide.view.<slug>`), `share` (the share button), `where_tap` («Ver n
