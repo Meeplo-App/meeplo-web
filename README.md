@@ -116,6 +116,12 @@ then inspect a listing's address with *URL Inspection* to see the page as Google
 
 The production page talks to production, so it goes live only once migration 050 is promoted there.
 
+**Buying from a shop.** For a game of a connected shop of Shopify, `browse_listing_cart` (Meeplo-iOS migration 153) gives the
+address of that shop's payment with the game in the cart, and the page shows **«Comprar en la tienda»** above «Enviar
+mensaje», with «El pago y el envío son con la tienda». It is asked apart, so nothing waits for it; without an address, or
+when it fails (a backend without 153 answers 404), the page stays as it was. `cartURL` in `listing-rules.js` lets through only
+`https://<shop>.myshopify.com/cart/<variant>:1`. **Merge it once 153 is in production.**
+
 ## The public catalog page — `/buscar/`
 
 The listings a visitor without the app can open, so search engines reach every listing from the site itself (the

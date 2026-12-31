@@ -58,6 +58,18 @@
     }).catch(function () { return { kind: "generic" }; });
   }
 
+  // The address of the shop's payment with this game in the cart, or null: most listings have none, and without an answer
+  // the page stays as it was.
+  function fetchCart(id) {
+    return fetch(backend.url + "/rest/v1/rpc/browse_listing_cart", {
+      method: "POST",
+      headers: { apikey: backend.key, Authorization: "Bearer " + backend.key, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_listing_id: id }),
+    }).then(function (response) {
+      return response.ok ? response.json().then(rules.cartURL) : null;
+    }).catch(function () { return null; });
+  }
+
   // ---- Rendering ---------------------------------------------------------------------------------
 
   function render(state) {
@@ -67,6 +79,14 @@
     if (state.kind === "listing") fillListing(state.data);
     else setRobots("noindex");
     showBanner();
+  }
+
+  // Buying comes first, and writing to the store second.
+  function showBuying(url) {
+    if (!url || $("listing").hidden) return;
+    $("buy-link").href = url;
+    $("buy").hidden = false;
+    $("message").classList.add("secondary");
   }
 
   function fillListing(bundle) {
@@ -275,7 +295,11 @@
   } else {
     var meta = document.querySelector('meta[name="apple-itunes-app"]');
     if (meta) meta.content = "app-id=" + APP_STORE_ID + ", app-argument=" + location.href;
-    fetchListing(id).then(render);
+    var cart = fetchCart(id);
+    fetchListing(id).then(function (state) {
+      render(state);
+      cart.then(showBuying);
+    });
   }
 
   window.MeeploPage = { render: render, fetchListing: fetchListing, platform: platform, backend: backend.url };
