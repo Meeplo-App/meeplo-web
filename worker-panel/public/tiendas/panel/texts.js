@@ -205,7 +205,7 @@ export const texts = {
       market: "See Meeplo",
       publish: "Publish on Meeplo",
       publishedNow: "Your games are on their way to Meeplo",
-      problemsTitle: "What they need to enter",
+      problemsTitle: "What’s missing to list them",
       problemsHelp: "Shopify also tells you on each product’s page.",
     },
     skip: {
