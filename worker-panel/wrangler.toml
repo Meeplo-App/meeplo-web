@@ -17,10 +17,9 @@ run_worker_first = true
 html_handling = "none"
 not_found_handling = "none"
 
-# SHOPIFY_CLIENT_ID is public by design: it says which app of Shopify the page is of. Production's is written here once that
-# app exists; until then the page only says that Meeplo is opened from Shopify.
+# SHOPIFY_CLIENT_ID is public by design: it says which app of Shopify the page is of.
 [vars]
-SHOPIFY_CLIENT_ID = ""
+SHOPIFY_CLIENT_ID = "04466efe416dcd5d0c9d1bbfb7bdc681"
 PANEL_API = "https://szulqqeyuxjqpynvggvy.supabase.co/functions/v1/shopify/panel"
 
 # On <name>.<account>.workers.dev, with the test app and staging's data.
