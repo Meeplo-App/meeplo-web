@@ -109,6 +109,20 @@
       encodeURIComponent(pageURL) + ";end";
   }
 
+  // The payment of a shop with one game in its cart, as browse_listing_cart gives it, or null for anything that is not
+  // that: a shop of Shopify's own address, over https, at a cart.
+  function cartURL(value) {
+    if (typeof value !== "string") return null;
+    try {
+      var url = new URL(value);
+      var isCart = url.protocol === "https:" && /^[a-z0-9][a-z0-9-]*\.myshopify\.com$/.test(url.host) &&
+        /^\/cart\/\d+:1$/.test(url.pathname) && !url.username && !url.password;
+      return isCart ? url.href : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
   // ---- Search engines ----------------------------------------------------------------------------
   // What Google reads once the page has rendered a listing. Never the seller: their name stays out of
   // the title, the description and the structured data, and the page wraps their block in data-nosnippet.
@@ -271,6 +285,7 @@
     photoURL: photoURL,
     avatarURL: avatarURL,
     androidIntentURL: androidIntentURL,
+    cartURL: cartURL,
     storeURLs: storeURLs,
     canonicalURL: canonicalURL,
     searchTitle: searchTitle,

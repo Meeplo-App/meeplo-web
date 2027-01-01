@@ -215,3 +215,16 @@ test('the pattern alphas in COVER_LAYERS are the ones store.css draws', async ()
   const shade = css.match(/var\(--shade, #000000([0-9a-f]{2})\)/);
   assert.ok(Math.abs(parseInt(shade[1], 16) / 255 - rules.coverShade) < 0.006);
 });
+
+// ---- The shop's payment ----
+
+test('cartURL takes only the cart of a shop of Shopify', () => {
+  const cart = 'https://la-torre.myshopify.com/cart/4001:1?access_token=abc123&source_name=channel:meeplo';
+  assert.equal(rules.cartURL(cart), cart);
+  for (const value of [
+    null, undefined, '', {}, 'nada', 'javascript:alert(1)', 'http://la-torre.myshopify.com/cart/4001:1',
+    'https://la-torre.myshopify.com.evil.com/cart/4001:1', 'https://evil.com/cart/4001:1', 'https://a@la-torre.myshopify.com/cart/4001:1',
+    'https://la-torre.myshopify.com/cart/4001:2', 'https://la-torre.myshopify.com/cart/4001:1,4002:1', 'https://la-torre.myshopify.com/products/x',
+    'https://la-torre.myshopify.com:8443/cart/4001:1',
+  ]) assert.equal(rules.cartURL(value), null, String(value));
+});

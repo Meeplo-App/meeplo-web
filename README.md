@@ -116,6 +116,12 @@ then inspect a listing's address with *URL Inspection* to see the page as Google
 
 The production page talks to production, so it goes live only once migration 050 is promoted there.
 
+**Buying from a shop.** For a game of a connected shop of Shopify, `browse_listing_cart` (Meeplo-iOS migration 153) gives the
+address of that shop's payment with the game in the cart, and the page shows **«Comprar en la tienda»** above «Enviar
+mensaje», with «El pago y el envío son con la tienda». It is asked apart, so nothing waits for it; without an address, or
+when it fails (a backend without 153 answers 404), the page stays as it was. `cartURL` in `listing-rules.js` lets through only
+`https://<shop>.myshopify.com/cart/<variant>:1`. **Merge it once 153 is in production.**
+
 ## The public catalog page — `/buscar/`
 
 The listings a visitor without the app can open, so search engines reach every listing from the site itself (the
@@ -301,6 +307,34 @@ the function and never reaches this page.
 - `assets/unsubscribe.js` — the page. Production by default; `?env=staging` or `?env=local` only on localhost (the
   function answers CORS for `https://meeplo.com.mx` and for `http://localhost` / `127.0.0.1`).
 - It talks to production, so it is merged before the flag `avisos_correo` opens there.
+
+## Connecting a shop of Shopify — `/tiendas/codigo/#c=<code>` and `worker-panel/` (not deployed)
+
+Meeplo is a sales channel of Shopify (Meeplo-iOS, *Store Catalogs Proposal/Shopify Sales Channel Build Plan.md*). A store
+connects with a code: Meeplo's app opens `/tiendas/codigo/`, which shows it, and the store writes it in Meeplo's panel
+inside its Shopify. Both need Meeplo-iOS migration 153 and its `shopify` Edge Function.
+
+- **The code's page** is static. The code comes after the `#`, so no server gets it; `noindex`, no referrer.
+  `assets/shop-code-rules.js` — pure rules, tested by `tests/shop-code-rules.test.mjs`; `assets/shop-code.js` — the page.
+  `LISTING_URL` at its top is Meeplo's page in Shopify's app store: empty until it exists, and then the step that says
+  where to install it shows.
+- **The panel** is the page a shop sees inside its admin, at `meeplo.com.mx/tiendas/panel`. A Cloudflare Worker of its own
+  serves it, because Shopify rejects an app whose page does not say, shop by shop, who may frame it
+  (`Content-Security-Policy: frame-ancestors`), and GitHub Pages cannot send that header. `worker-panel/worker.js` checks that
+  `shop` is a `*.myshopify.com` address (anything else gets a page nobody can frame) and sends every page with
+  `cache-control: no-store`. No build step: Shopify's App Bridge and Polaris come from its own site, as it asks.
+- `worker-panel/public/tiendas/panel/`: `rules.js` — what each state of a shop shows, pure; `texts.js` — the words, in
+  Spanish and English (the admin's language decides); `panel.js` — the page. Tested by `tests/shop-panel.test.mjs`. **A new
+  notice or refusal needs its words in both languages**, and the tests say which is missing.
+- It asks the `shopify` function (`/shopify/panel/<action>`), one question at a time, each with a token of Shopify's good for
+  a minute. The function only answers this site's pages: its secret `SHOPIFY_PANEL_ORIGIN` is where the panel is served.
+- **Settings:** `SHOPIFY_CLIENT_ID` (public) and `PANEL_API` in `worker-panel/wrangler.toml`. Production's client id is
+  empty until the owner creates that app; meanwhile the page only says to open Meeplo from Shopify. `--env staging` is the
+  test app with staging's data, on `workers.dev`.
+- **Deploying is the owner's**, as with `worker/`: `npx wrangler deploy --config worker-panel/wrangler.toml` (`--env staging`
+  for the test one). `npx wrangler dev --env staging --config worker-panel/wrangler.toml` serves it on this computer; outside
+  Shopify there is no App Bridge, so the panel itself cannot ask anything there.
+- Neither these addresses nor the contact email may contain the word «Shopify»: its rules forbid it.
 
 ## Link previews — `worker/` (live since 2026-11-21)
 

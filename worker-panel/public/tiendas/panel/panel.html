@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meeplo</title>
+  <meta name="robots" content="noindex">
+  <meta name="shopify-api-key" content="%CLIENT_ID%">
+  <meta name="meeplo-api" content="%API%">
+  <!-- Shopify asks for these two first, from its own site, and neither async nor deferred. -->
+  <script src="https://cdn.shopify.com/shopifycloud/app-bridge.js"></script>
+  <script src="https://cdn.shopify.com/shopifycloud/polaris-2.js"></script>
+  <script type="module" src="/tiendas/panel/panel.js"></script>
+</head>
+<body>
+  <s-page id="panel" heading="Meeplo">
+    <s-section accessibilitylabel="Meeplo">
+      <s-stack alignitems="center" padding="large"><s-spinner size="large" accessibilitylabel="Meeplo"></s-spinner></s-stack>
+    </s-section>
+  </s-page>
+  <noscript><p>Meeplo necesita JavaScript. / Meeplo needs JavaScript.</p></noscript>
+</body>
+</html>

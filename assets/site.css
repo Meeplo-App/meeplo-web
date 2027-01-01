@@ -65,6 +65,14 @@
 .unsubscribe .note { font-size: 14px; color: var(--muted); }
 .unsubscribe .english { margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--line); font-size: 15px; color: var(--muted); }
 
+/* ---------- El código para conectar una tienda ---------- */
+.shop-code h1 { font-size: clamp(32px, 7vw, 52px); }
+.shop-code__card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin: 0 0 14px; padding: 20px 22px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); box-shadow: 6px 6px 0 var(--hard); }
+.document .shop-code__code { margin: 0; font: 700 clamp(30px, 9vw, 46px)/1.1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .04em; white-space: nowrap; user-select: all; }
+.shop-code .note { font-size: 14px; color: var(--muted); }
+.shop-code .english { margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--line); font-size: 15px; color: var(--muted); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 /* ---------- Una página con el encabezado o el pie de antes ----------
    Los textos legales se generan con un convertidor desde los maestros. Si uno escribe todavía el marcado anterior
    (<header> con la marca y una lista de enlaces, <footer> en tres bloques), la página se ve con la marca de hoy en vez
