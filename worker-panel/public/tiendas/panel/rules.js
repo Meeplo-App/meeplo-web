@@ -47,9 +47,9 @@ export function kindOf(connection) {
 export function viewOf({ connection, shop }) {
   const kind = kindOf(connection);
   if (kind === kinds.connect) {
+    const obstacles = obstaclesOf(shop);
     return {
-      kind, account: null, games: null, publish: "no", links: { games: null },
-      notices: connection ? [{ key: "disconnected", tone: "info" }] : [], obstacles: obstaclesOf(shop),
+      kind, account: null, games: null, publish: "no", links: { games: null }, notices: connectNotices(connection, obstacles), obstacles,
     };
   }
   const games = kind === kinds.reading ? null : gamesOf(connection);
@@ -62,6 +62,12 @@ export function viewOf({ connection, shop }) {
     notices: noticesOf(kind, connection, games),
     obstacles: [],
   };
+}
+
+/** That Meeplo approves each store first, unless it already did or the shop has something of its own to change before that. */
+function connectNotices(connection, obstacles) {
+  if (connection) return [{ key: "disconnected", tone: "info" }];
+  return obstacles.length > 0 ? [] : [{ key: "approval", tone: "info" }];
 }
 
 /** What the shop needs to change before a code can serve, as far as Shopify says. */

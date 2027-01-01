@@ -96,6 +96,10 @@ export const texts = {
       markets: "Abrir mercados",
     },
     notices: {
+      approval: [
+        "Meeplo aprueba cada tienda antes de conectarla",
+        "Mira en la app si la tuya ya está aprobada. Si sigue en revisión, todavía no podrás conectarla.",
+      ],
       disconnected: ["Meeplo ya no está conectado", "Tus juegos se retiraron. Para volver, conecta con un código nuevo."],
       reading: ["Estamos leyendo tu tienda", "Tarda unos minutos. Puedes cerrar esta página: aquí te esperamos."],
       ready: [
@@ -225,6 +229,10 @@ export const texts = {
       markets: "Open markets",
     },
     notices: {
+      approval: [
+        "Meeplo approves each store before it connects",
+        "Check in the app whether yours is approved. While it’s in review, you can’t connect it yet.",
+      ],
       disconnected: ["Meeplo is no longer connected", "Your games were removed. To come back, connect with a new code."],
       reading: ["We’re reading your store", "It takes a few minutes. You can close this page and come back."],
       ready: [

@@ -308,7 +308,7 @@ the function and never reaches this page.
   function answers CORS for `https://meeplo.com.mx` and for `http://localhost` / `127.0.0.1`).
 - It talks to production, so it is merged before the flag `avisos_correo` opens there.
 
-## Connecting a shop of Shopify — `/tiendas/codigo/#c=<code>` and `worker-panel/` (not deployed)
+## Connecting a shop of Shopify — `/tiendas/codigo/#c=<code>` and `worker-panel/` (live since 2027-01-01)
 
 Meeplo is a sales channel of Shopify (Meeplo-iOS, *Store Catalogs Proposal/Shopify Sales Channel Build Plan.md*). A store
 connects with a code: Meeplo's app opens `/tiendas/codigo/`, which shows it, and the store writes it in Meeplo's panel
@@ -328,9 +328,9 @@ inside its Shopify. Both need Meeplo-iOS migration 153 and its `shopify` Edge Fu
   notice or refusal needs its words in both languages**, and the tests say which is missing.
 - It asks the `shopify` function (`/shopify/panel/<action>`), one question at a time, each with a token of Shopify's good for
   a minute. The function only answers this site's pages: its secret `SHOPIFY_PANEL_ORIGIN` is where the panel is served.
-- **Settings:** `SHOPIFY_CLIENT_ID` (public) and `PANEL_API` in `worker-panel/wrangler.toml`. Production's client id is
-  empty until the owner creates that app; meanwhile the page only says to open Meeplo from Shopify. `--env staging` is the
-  test app with staging's data, on `workers.dev`.
+- **Settings:** `SHOPIFY_CLIENT_ID` (public) and `PANEL_API` in `worker-panel/wrangler.toml`. With the client id
+  empty, the page only says to open Meeplo from Shopify. `--env staging` is the test app with staging's data, on
+  `workers.dev`.
 - **Deploying is the owner's**, as with `worker/`: `npx wrangler deploy --config worker-panel/wrangler.toml` (`--env staging`
   for the test one). `npx wrangler dev --env staging --config worker-panel/wrangler.toml` serves it on this computer; outside
   Shopify there is no App Bridge, so the panel itself cannot ask anything there.

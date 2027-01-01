@@ -105,12 +105,18 @@ const seen = (answer) => {
 };
 
 test('a shop that is not connected is asked for its code', () => {
-  assert.equal(seen({ connection: null, shop }), 'connect |  | no');
+  assert.equal(seen({ connection: null, shop }), 'connect | approval | no');
   assert.equal(seen({ connection: connected({ state: 'disconnected' }).connection, shop }), 'connect | disconnected | no');
   const view = rules.viewOf({ connection: null, shop });
   assert.equal(view.account, null);
   assert.equal(view.games, null);
   assert.deepEqual(view.obstacles, []);
+});
+test('that Meeplo approves each store is said only when there is nothing else to say first', () => {
+  const keys = (answer) => rules.viewOf(answer).notices.map((notice) => notice.key);
+  assert.deepEqual(keys({ connection: null, shop: null }), ['approval']);
+  assert.deepEqual(keys({ connection: null, shop: { ...shop, currency: 'USD' } }), []);
+  assert.deepEqual(keys({ connection: connected({ state: 'disconnected' }).connection, shop }), ['disconnected']);
 });
 test('what keeps it from connecting is said before the code', () => {
   const obstacles = (changes) => rules.viewOf({ connection: null, shop: { ...shop, ...changes } }).obstacles;
