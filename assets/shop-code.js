@@ -1,6 +1,7 @@
-// The page that shows a store its code to connect its Shopify. Meeplo's app opens it (the `shopify` Edge Function makes the
-// code and sends here), and the store writes the code in the panel of Meeplo inside its Shopify. The code comes after the #
-// of the address, which no server gets, and leaves this page only when it is copied.
+// The page that tells a store to finish connecting its Shopify in the panel of Meeplo inside it, where the store shows by
+// itself. Meeplo's app opens it (the `shopify` Edge Function sends here). It also has a code to write in that panel, for a
+// store that does not show. The code comes after the # of the address, which no server gets, and leaves this page only when
+// it is copied.
 (function () {
   "use strict";
 

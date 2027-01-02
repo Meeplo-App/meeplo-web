@@ -104,13 +104,22 @@ const seen = (answer) => {
   return [view.kind, view.notices.map((notice) => notice.key).join(' '), view.publish].join(' | ');
 };
 
-test('a shop that is not connected is asked for its code', () => {
+const match = { store_id: 's1', store_name: 'La Torre', username: 'latorre' };
+
+test('a shop that is not connected is told how', () => {
+  // Without `match` is how a server that does not look for it answers.
   assert.equal(seen({ connection: null, shop }), 'connect | approval | no');
+  assert.equal(seen({ connection: null, shop, match: null }), 'connect | approval | no');
   assert.equal(seen({ connection: connected({ state: 'disconnected' }).connection, shop }), 'connect | disconnected | no');
   const view = rules.viewOf({ connection: null, shop });
-  assert.equal(view.account, null);
-  assert.equal(view.games, null);
-  assert.deepEqual(view.obstacles, []);
+  assert.deepEqual([view.account, view.games, view.match, view.obstacles], [null, null, null, []]);
+});
+test('the store that asked for it is offered, with nothing else to say', () => {
+  for (const connection of [null, connected({ state: 'disconnected' }).connection]) {
+    const view = rules.viewOf({ connection, shop, match });
+    assert.deepEqual([view.kind, view.match, view.notices, view.account], ['connect', { id: 's1', name: 'La Torre', username: 'latorre' }, [], null]);
+  }
+  assert.equal(rules.viewOf({ ...connected(), match }).match, null, 'never to a shop that is connected');
 });
 test('that Meeplo approves each store is said only when there is nothing else to say first', () => {
   const keys = (answer) => rules.viewOf(answer).notices.map((notice) => notice.key);
@@ -118,7 +127,7 @@ test('that Meeplo approves each store is said only when there is nothing else to
   assert.deepEqual(keys({ connection: null, shop: { ...shop, currency: 'USD' } }), []);
   assert.deepEqual(keys({ connection: connected({ state: 'disconnected' }).connection, shop }), ['disconnected']);
 });
-test('what keeps it from connecting is said before the code', () => {
+test('what keeps it from connecting is said first', () => {
   const obstacles = (changes) => rules.viewOf({ connection: null, shop: { ...shop, ...changes } }).obstacles;
   assert.deepEqual(obstacles({ currency: 'USD' }), [{ key: 'currency', value: 'USD' }]);
   assert.deepEqual(obstacles({ sells_in_mexico: false }), [{ key: 'market' }]);
@@ -209,7 +218,7 @@ test('everything the rules can show has words', async () => {
 });
 test('every refusal of the function has words', () => {
   const reasons = ['INVALID_CODE', 'TOO_MANY_ATTEMPTS', 'NOT_AVAILABLE', 'SITE_MISMATCH', 'CURRENCY_NOT_SUPPORTED', 'SHOP_ALREADY_CONNECTED',
-    'TRY_AGAIN', 'NO_MEXICO_MARKET', 'NOT_AUTHORIZED_YET', 'AI_REVIEW_REQUIRED', 'INVALID_BODY', 'OTHER'];
+    'TRY_AGAIN', 'NO_MATCH', 'NO_MEXICO_MARKET', 'NOT_AUTHORIZED_YET', 'AI_REVIEW_REQUIRED', 'INVALID_BODY', 'OTHER'];
   for (const { refusals } of Object.values(texts)) assert.deepEqual(Object.keys(refusals).sort(), [...reasons].sort());
 });
 test('one game is never said as many', () => {
