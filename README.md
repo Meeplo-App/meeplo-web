@@ -311,10 +311,12 @@ the function and never reaches this page.
 ## Connecting a shop of Shopify — `/tiendas/codigo/#c=<code>` and `worker-panel/` (live since 2027-01-01)
 
 Meeplo is a sales channel of Shopify (Meeplo-iOS, *Store Catalogs Proposal/Shopify Sales Channel Build Plan.md*). A store
-connects with a code: Meeplo's app opens `/tiendas/codigo/`, which shows it, and the store writes it in Meeplo's panel
-inside its Shopify. Both need Meeplo-iOS migration 153 and its `shopify` Edge Function.
+asks for it in Meeplo's app, which opens `/tiendas/codigo/`, and finishes in Meeplo's panel inside its Shopify: the store shows
+there by itself, when its website in Meeplo is that shop's, and only a yes is missing. For one that does not show, that page also
+has a code to write in the panel. Both need Meeplo-iOS migration 153 and its `shopify` Edge Function; **without migration 156 and the
+function that came with it no store shows by itself**, so merge this after both are in production.
 
-- **The code's page** is static. The code comes after the `#`, so no server gets it; `noindex`, no referrer.
+- **The page that says how to finish** is static. The code comes after the `#`, so no server gets it; `noindex`, no referrer.
   `assets/shop-code-rules.js` — pure rules, tested by `tests/shop-code-rules.test.mjs`; `assets/shop-code.js` — the page.
   `LISTING_URL` at its top is Meeplo's page in Shopify's app store: empty until it exists, and then the step that says
   where to install it shows.

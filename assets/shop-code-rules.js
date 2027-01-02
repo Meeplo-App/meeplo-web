@@ -1,4 +1,4 @@
-// Pure rules for the page that shows a store the code it writes in its Shopify (/tiendas/codigo/#c=ABCD-2345): no DOM, no
+// Pure rules for the page with the code a store can write in its Shopify (/tiendas/codigo/#c=ABCD-2345): no DOM, no
 // network. Loaded by the page as a script (it sets window.MeeploShopCode) and by `node --test` as a CommonJS module.
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();

@@ -21,9 +21,17 @@ const freshFor = 5_000;
 /** What the question before disconnecting may take to go away. */
 const longestGoodbye = 1_000;
 
-/** What is on the page: the last answer, and what the store is doing with it. */
-const shown = { answer: null, view: null, busy: null, code: "", error: null, askedAt: 0, isHushed: false };
+/**
+ * What is on the page: the last answer, and what the store is doing with it. `isOld`: the last time Meeplo did not answer.
+ * `isOther`: the store offered is not theirs. `hasCode`: the field for the code is open.
+ */
+const shown = {
+  answer: null, view: null, busy: null, code: "", error: null, askedAt: 0, isOld: false, isHushed: false, isOther: false,
+  hasCode: false,
+};
 let timer = null;
+/** The reading that is going on, or the last one. */
+let reading = null;
 
 look();
 document.addEventListener("visibilitychange", () => {
@@ -53,14 +61,20 @@ async function ask(action, body) {
 async function look() {
   shown.busy = "look";
   const isNews = await read();
-  shown.busy = null;
+  // A button may have been pressed meanwhile, which is waiting for this.
+  if (shown.busy === "look") shown.busy = null;
   if (!shown.view) return showFailure();
   // The same again leaves the page alone, with whatever is being typed in it.
   if (isNews) show();
 }
 
 /** Whether there is something new to show. */
-async function read() {
+function read() {
+  reading = readNow();
+  return reading;
+}
+
+async function readNow() {
   clearTimeout(timer);
   shown.askedAt = Date.now();
   let isNews = false;
@@ -69,8 +83,10 @@ async function read() {
     isNews = JSON.stringify(answer) !== JSON.stringify(shown.answer);
     shown.answer = answer;
     shown.view = viewOf(answer);
+    shown.isOld = false;
   } catch (error) {
     console.error("estado", error);
+    shown.isOld = true;
   }
   plan();
   return isNews;
@@ -83,13 +99,14 @@ function plan() {
   timer = setTimeout(() => (document.visibilityState === "visible" && !shown.busy ? look() : plan()), wait);
 }
 
-/** Runs what a button does, with it turning meanwhile, and then reads the shop again. */
-async function run(name, body, done) {
+/** Runs what a button does, with it turning meanwhile, and then reads the shop again. `place` is where to say why not. */
+async function run(name, body, done, place = name) {
   if (shown.busy && shown.busy !== "look") return;
   clearTimeout(timer);
   shown.busy = name;
   shown.error = null;
   show();
+  await reading;
   let reason = null;
   try {
     const answer = await ask(name, body);
@@ -102,7 +119,7 @@ async function run(name, body, done) {
   if (reason === "ALREADY_CONNECTED") reason = null;
   shown.isHushed = false;
   if (reason) {
-    shown.error = { of: name, text: refusal(reason) };
+    shown.error = { of: place, text: refusal(reason) };
   } else {
     shown.code = "";
     window.shopify.toast?.show(done);
@@ -114,15 +131,35 @@ async function run(name, body, done) {
 
 function refusal(reason) {
   const text = words.refusals[reason] ?? words.refusals.OTHER;
-  return typeof text === "function" ? text(shown.answer?.shop?.host ?? words.thisShop) : text;
+  return typeof text === "function" ? text(site()) : text;
 }
 
-function connect() {
+/** The shop's own site, as it is said in a sentence. */
+function site() {
+  return shown.answer?.shop?.host ?? words.thisShop;
+}
+
+/** Asks again whether the store asked for this shop in the app, and says so when it did not. */
+async function search() {
+  if (shown.busy && shown.busy !== "look") return;
+  shown.busy = "buscar";
+  shown.error = null;
+  shown.isOther = false;
+  show();
+  await reading;
+  await read();
+  shown.busy = null;
+  if (shown.isOld) shown.error = { of: "buscar", text: words.refusals.OTHER };
+  else if (shown.view.account === null && !shown.view.match) shown.error = { of: "buscar", text: words.account.notFound(site()) };
+  show();
+}
+
+function connectByCode() {
   if (shown.code.replace("-", "").length < 8) {
-    shown.error = { of: "conectar", text: shown.code ? words.refusals.INVALID_BODY : words.account.codeMissing };
+    shown.error = { of: "codigo", text: shown.code ? words.refusals.INVALID_BODY : words.account.codeMissing };
     return show();
   }
-  return run("conectar", { code: shown.code }, words.account.connectedNow);
+  return run("conectar", { code: shown.code }, words.account.connectedNow, "codigo");
 }
 
 // The page
@@ -131,14 +168,15 @@ function show() {
   const { view } = shown;
   if (!view) return;
   const isConnected = view.account !== null;
+  const isOffered = offered(view) !== null;
   page.replaceChildren(
     ...[
       ...view.notices.map(notice),
       view.obstacles.length > 0 && obstacles(view),
       account(view),
       view.games && publishing(view),
-      !isConnected && steps(),
-      !isConnected && needs(),
+      !isConnected && !isOffered && steps(),
+      !isConnected && !isOffered && needs(),
       section(words.buying.title, paragraph(words.buying.body)),
       reads(),
       help(),
@@ -178,8 +216,15 @@ function obstacles(view) {
     isAboutMarkets && h("s-button", { slot: "secondary-actions", href: marketsURL, target: "_top" }, words.obstacles.markets));
 }
 
+/** The store to connect with a yes, or null without one or when it is not theirs. */
+function offered(view) {
+  return shown.isOther ? null : view.match;
+}
+
 /** Always on the page: whose account it is, and how to connect it or leave. */
 function account(view) {
+  const match = offered(view);
+  if (match) return offer(match);
   const name = view.account?.name;
   const status = h("s-stack", {}, h("s-heading", {}, "Meeplo"),
     h("s-text", { color: "subdued" }, view.account ? words.account.connected(name) : words.account.none));
@@ -190,21 +235,55 @@ function account(view) {
       }, words.account.disconnect)),
       errorOf("desconectar"), leaving());
   }
+  return section(words.account.title, h("s-stack", { gap: "base" },
+    status,
+    paragraph(words.account.ask),
+    errorOf("buscar", "warning"), errorOf("conectar"),
+    h("s-stack", { direction: "inline", gap: "small-200" },
+      h("s-button", { variant: "primary", onclick: search, ...busyWith("buscar") }, words.account.search),
+      !shown.hasCode && h("s-button", { variant: "tertiary", onclick: () => change({ hasCode: true }) }, words.account.haveCode)),
+    ...(shown.hasCode ? codeField() : []),
+    ...conditions()));
+}
+
+/** For a store that does not show though its site is right, as with a shop on a host under it, and for whoever reviews the app. */
+function codeField() {
   const field = h("s-text-field", {
     label: words.account.code, name: "code", details: words.account.codeHelp, placeholder: "ABCD-2345", autocomplete: "off",
-    value: shown.code, ...(shown.error?.of === "conectar" ? { error: shown.error.text } : {}),
+    value: shown.code, ...(shown.error?.of === "codigo" ? { error: shown.error.text } : {}),
     ...(shown.busy === "conectar" ? { disabled: "" } : {}),
   });
   field.addEventListener("input", () => { shown.code = tidyCode(field.value); });
   field.addEventListener("change", () => { shown.code = field.value = tidyCode(field.value); });
-  field.addEventListener("keydown", (event) => { if (event.key === "Enter") { shown.code = tidyCode(field.value); connect(); } });
+  field.addEventListener("keydown", (event) => { if (event.key === "Enter") { shown.code = tidyCode(field.value); connectByCode(); } });
+  return [field, h("s-stack", { direction: "inline" },
+    h("s-button", { onclick: connectByCode, ...busyWith("conectar") }, words.account.connect))];
+}
+
+/** Changes what is open on the page, without asking anything. */
+function change(what) {
+  Object.assign(shown, what, { error: null });
+  show();
+}
+
+/** The store that asked for this shop in the app: only a yes is missing. */
+function offer(match) {
+  const yes = () => run("conectar", { store_id: match.id }, words.account.connectedNow);
+  return section(words.account.found, h("s-stack", { gap: "base" },
+    h("s-stack", {}, h("s-heading", {}, match.name), h("s-text", { color: "subdued" }, words.account.of(match.username))),
+    paragraph(words.account.foundBody),
+    errorOf("conectar"),
+    h("s-stack", { direction: "inline", gap: "small-200" },
+      h("s-button", { variant: "primary", onclick: yes, ...busyWith("conectar") }, words.account.connect),
+      h("s-button", { variant: "tertiary", onclick: () => change({ isOther: true, hasCode: true }), ...busyWith("otra") },
+        words.account.notMine)),
+    ...conditions()));
+}
+
+/** What is accepted by connecting, next to either button. */
+function conditions() {
   const [start, terms, middle, privacy, end] = words.account.terms;
-  return section(words.account.title, h("s-stack", { gap: "base" },
-    status, field,
-    h("s-stack", { direction: "inline" },
-      h("s-button", { variant: "primary", onclick: connect, ...busyWith("conectar") }, words.account.connect)),
-    paragraph(words.account.free),
-    paragraph(start, link(pages.terms, terms), middle, link(pages.privacy, privacy), end)));
+  return [paragraph(words.account.free), paragraph(start, link(pages.terms, terms), middle, link(pages.privacy, privacy), end)];
 }
 
 /** Asked before leaving, since every game goes away at once. */
@@ -261,7 +340,7 @@ function steps() {
 }
 
 function needs() {
-  return section(words.needs.title, list(words.needs.items));
+  return section(words.needs.title, list(words.needs.items.map((item) => (typeof item === "function" ? item(site()) : item))));
 }
 
 function reads() {
@@ -312,8 +391,8 @@ function busyWith(name) {
   return shown.busy && shown.busy !== "look" ? { disabled: "" } : {};
 }
 
-function errorOf(name) {
-  return shown.error?.of === name && h("s-banner", { tone: "critical" }, paragraph(shown.error.text));
+function errorOf(place, tone = "critical") {
+  return shown.error?.of === place && h("s-banner", { tone }, paragraph(shown.error.text));
 }
 
 function when(date) {

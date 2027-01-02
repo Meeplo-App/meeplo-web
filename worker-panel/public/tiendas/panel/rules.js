@@ -41,15 +41,18 @@ export function kindOf(connection) {
 
 /**
  * Everything the page shows: `kind`, `notices` (what is said on top, each { key, tone, value? }), `obstacles` (what keeps the
- * shop from connecting), `account` ({ name } or null), `games` (the numbers, or null before there are any), `publish`
- * (whether the button to publish shows: "yes", "no" or why not) and `links`.
+ * shop from connecting), `match` (the store of Meeplo that asked for this shop, { id, name, username }, or null), `account`
+ * ({ name } or null), `games` (the numbers, or null before there are any), `publish` (whether the button to publish shows:
+ * "yes", "no" or why not) and `links`.
  */
-export function viewOf({ connection, shop }) {
+export function viewOf({ connection, shop, match }) {
   const kind = kindOf(connection);
   if (kind === kinds.connect) {
     const obstacles = obstaclesOf(shop);
     return {
-      kind, account: null, games: null, publish: "no", links: { games: null }, notices: connectNotices(connection, obstacles), obstacles,
+      kind, account: null, games: null, publish: "no", links: { games: null }, obstacles,
+      match: match ? { id: match.store_id, name: match.store_name, username: match.username } : null,
+      notices: match ? [] : connectNotices(connection, obstacles),
     };
   }
   const games = kind === kinds.reading ? null : gamesOf(connection);
@@ -61,16 +64,17 @@ export function viewOf({ connection, shop }) {
     links: { games: connection.store_is_public && connection.store_slug ? storeURL(connection.store_slug) : null },
     notices: noticesOf(kind, connection, games),
     obstacles: [],
+    match: null,
   };
 }
 
-/** That Meeplo approves each store first, unless it already did or the shop has something of its own to change before that. */
+/** Without a store to offer: that Meeplo approves each one first, unless it already did or the shop has something to change. */
 function connectNotices(connection, obstacles) {
   if (connection) return [{ key: "disconnected", tone: "info" }];
   return obstacles.length > 0 ? [] : [{ key: "approval", tone: "info" }];
 }
 
-/** What the shop needs to change before a code can serve, as far as Shopify says. */
+/** What the shop needs to change before it can connect, as far as Shopify says. */
 function obstaclesOf(shop) {
   if (!shop) return [];
   return [
